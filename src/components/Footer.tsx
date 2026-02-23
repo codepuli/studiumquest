@@ -24,7 +24,7 @@ const Footer = () => {
           </div>
           <div className="flex items-center gap-2 text-background/70">
             <Phone className="h-4 w-4 text-primary" />
-            +91 98765 43210
+            +91 94487 26549
           </div>
         </div>
 
