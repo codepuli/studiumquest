@@ -16,7 +16,7 @@ const Footer = () => {
         <div className="flex flex-col md:flex-row items-center justify-center gap-8 mb-16 text-sm">
           <div className="flex items-center gap-2 text-background/70">
             <MapPin className="h-4 w-4 text-primary" />
-            Bangalore, India
+            Bengaluru, India
           </div>
           <div className="flex items-center gap-2 text-background/70">
             <Mail className="h-4 w-4 text-primary" />
