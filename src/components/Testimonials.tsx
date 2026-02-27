@@ -6,7 +6,7 @@ const testimonials = [
   {
     name: "Priya S.",
     role: "Parent of a 4-year-old",
-    quote: "My daughter absolutely loves the Trump Cards! She carries them everywhere and keeps quizzing us about world facts. It's screen-free and she's learning without even realizing it.",
+    quote: "My daughter absolutely loves the Flash Cards! She carries them everywhere and keeps quizzing us about world facts. It's screen-free and she's learning without even realizing it.",
     rating: 5,
   },
   {
