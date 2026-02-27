@@ -50,7 +50,7 @@ const TierSelector = () => {
                 </div>
                 <h3 className="text-2xl font-bold text-foreground mb-2">Studium Voyagers</h3>
                 <p className="text-muted-foreground text-sm leading-relaxed mb-6">
-                  Focus: <strong className="text-foreground">Global Strategy & Mastery.</strong> Competitive-level GK challenges, collectible trump cards, and strategic thinking exercises.
+                  Focus: <strong className="text-foreground">Global Strategy & Mastery.</strong> Competitive-level GK challenges, collectible flash cards, and strategic thinking exercises.
                 </p>
                 <Button asChild className="rounded-full bg-voyager hover:bg-voyager/90 text-white font-semibold">
                   <a href="#contact">Learn More</a>

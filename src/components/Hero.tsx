@@ -18,7 +18,7 @@ const Hero = () => {
         <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
           <Button asChild size="lg" className="rounded-full text-base font-semibold px-8 gap-2">
             <a href="#contact">
-              Register for 2026
+              Learn more about Studium Quest Olympiads 2026
               <ArrowRight className="h-4 w-4" />
             </a>
           </Button>

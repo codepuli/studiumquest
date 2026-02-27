@@ -32,7 +32,7 @@ function TiltCard({ children, className = "" }: { children: React.ReactNode; cla
 
 const products = [
   {
-    title: "GK Trump Cards",
+    title: "GK Flash Cards",
     description: "Collectible cards packed with fascinating facts about world wonders, science, history, and nature. Perfect for play-based learning.",
     icon: Sparkles,
     color: "from-primary/20 to-primary/5",
