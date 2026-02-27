@@ -13,7 +13,7 @@ const Hero = () => {
           <span className="text-primary">Excellence.</span>
         </h1>
         <p className="text-lg md:text-xl text-muted-foreground max-w-2xl mx-auto mb-10 leading-relaxed">
-          India's first GK-focused Olympiad and collectible Trump Cards for the next generation of thinkers.
+          India's first GK-focused Olympiad and collectible Flash Cards for the next generation of thinkers.
         </p>
         <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
           <Button asChild size="lg" className="rounded-full text-base font-semibold px-8 gap-2">
