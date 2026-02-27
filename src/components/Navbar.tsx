@@ -33,7 +33,7 @@ const Navbar = () => {
             </a>
           )}
           <Button asChild className="rounded-full font-semibold">
-            <a href="#contact">Register for 2026</a>
+            <a href="#contact">Learn more about Studium Quest Olympiads 2026</a>
           </Button>
         </div>
 
