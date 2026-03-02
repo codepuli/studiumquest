@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { FadeInSection } from "@/hooks/use-fade-in";
-import { Globe, Compass, X, Sparkles, BookOpen, Trophy, Calendar } from "lucide-react";
+import { Globe, Compass, Sparkles, BookOpen, Trophy, Calendar, Star, Users } from "lucide-react";
 import {
   Dialog,
   DialogContent,
@@ -16,7 +16,6 @@ const tiers = [
     title: "Little Explorers",
     badge: "Nursery & KG",
     icon: Globe,
-    color: "explorer",
     focusLabel: "World Wonders & Discovery.",
     focusDescription:
       "A gentle, play-based introduction to general knowledge through stories, visuals, and hands-on activities.",
@@ -37,7 +36,6 @@ const tiers = [
     title: "Studium Voyagers",
     badge: "Grade 1 to 5",
     icon: Compass,
-    color: "voyager",
     focusLabel: "Global Strategy & Mastery.",
     focusDescription:
       "Competitive-level GK challenges, collectible flash cards, and strategic thinking exercises.",
@@ -72,31 +70,75 @@ const TierSelector = () => {
         </FadeInSection>
 
         <div className="grid md:grid-cols-2 gap-8 max-w-4xl mx-auto">
-          {tiers.map((tier) => (
-            <FadeInSection key={tier.id}>
-              <div className={`bento-box h-full border-${tier.color}/30 bg-${tier.color}-light/50 relative overflow-hidden`}>
-                <div className={`absolute top-0 right-0 w-32 h-32 bg-${tier.color}/10 rounded-full -translate-y-1/2 translate-x-1/2`} />
-                <div className="relative z-10">
-                  <div className={`w-14 h-14 rounded-2xl bg-${tier.color}/15 flex items-center justify-center mb-5`}>
-                    <tier.icon className={`h-7 w-7 text-${tier.color}`} />
-                  </div>
-                  <div className={`inline-block px-3 py-1 rounded-full bg-${tier.color}/10 text-${tier.color} text-xs font-semibold mb-4`}>
-                    {tier.badge}
-                  </div>
-                  <h3 className="text-2xl font-bold text-foreground mb-2">{tier.title}</h3>
-                  <p className="text-muted-foreground text-sm leading-relaxed mb-6">
-                    Focus: <strong className="text-foreground">{tier.focusLabel}</strong> {tier.focusDescription}
-                  </p>
-                  <Button
-                    onClick={() => setOpenTier(tier.id)}
-                    className={`rounded-full bg-${tier.color} hover:bg-${tier.color}/90 text-white font-semibold`}
-                  >
-                    Learn More
-                  </Button>
+          {/* Explorer Card */}
+          <FadeInSection>
+            <div
+              className="relative overflow-hidden rounded-[2rem] border-2 border-explorer/30 p-6 shadow-md cursor-pointer group transition-all duration-300 hover:shadow-xl hover:scale-[1.02]"
+              style={{
+                background: "linear-gradient(135deg, hsl(130 45% 95%) 0%, hsl(130 45% 90%) 40%, hsl(45 100% 95%) 100%)",
+              }}
+              onClick={() => setOpenTier("explorers")}
+            >
+              {/* Decorative circles */}
+              <div className="absolute top-0 right-0 w-40 h-40 rounded-full bg-explorer/15 -translate-y-1/2 translate-x-1/2" />
+              <div className="absolute bottom-0 left-0 w-24 h-24 rounded-full bg-primary/10 translate-y-1/2 -translate-x-1/2" />
+              <div className="absolute top-1/2 right-4 w-16 h-16 rounded-full bg-explorer/10 opacity-60" />
+
+              <div className="relative z-10">
+                <div className="w-16 h-16 rounded-2xl bg-explorer/20 flex items-center justify-center mb-5 group-hover:bg-explorer/30 transition-colors">
+                  <Globe className="h-8 w-8 text-explorer" />
                 </div>
+                <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-explorer/15 text-explorer text-xs font-bold mb-4 uppercase tracking-wider">
+                  <Star className="h-3 w-3" />
+                  Nursery & KG
+                </div>
+                <h3 className="text-2xl font-bold text-foreground mb-2">Little Explorers</h3>
+                <p className="text-sm leading-relaxed mb-6" style={{ color: "hsl(130 20% 30%)" }}>
+                  Focus: <strong className="text-foreground">{tiers[0].focusLabel}</strong> {tiers[0].focusDescription}
+                </p>
+                <Button
+                  className="rounded-full bg-explorer hover:bg-explorer/85 text-white font-semibold shadow-md"
+                >
+                  Learn More
+                </Button>
               </div>
-            </FadeInSection>
-          ))}
+            </div>
+          </FadeInSection>
+
+          {/* Voyager Card */}
+          <FadeInSection>
+            <div
+              className="relative overflow-hidden rounded-[2rem] border-2 border-voyager/30 p-6 shadow-md cursor-pointer group transition-all duration-300 hover:shadow-xl hover:scale-[1.02]"
+              style={{
+                background: "linear-gradient(135deg, hsl(210 100% 95%) 0%, hsl(210 80% 90%) 40%, hsl(210 10% 92%) 100%)",
+              }}
+              onClick={() => setOpenTier("voyagers")}
+            >
+              {/* Decorative circles */}
+              <div className="absolute top-0 right-0 w-40 h-40 rounded-full bg-voyager/15 -translate-y-1/2 translate-x-1/2" />
+              <div className="absolute bottom-0 left-0 w-24 h-24 rounded-full bg-voyager/10 translate-y-1/2 -translate-x-1/2" />
+              <div className="absolute top-1/2 right-4 w-16 h-16 rounded-full bg-voyager-silver/20 opacity-60" />
+
+              <div className="relative z-10">
+                <div className="w-16 h-16 rounded-2xl bg-voyager/20 flex items-center justify-center mb-5 group-hover:bg-voyager/30 transition-colors">
+                  <Compass className="h-8 w-8 text-voyager" />
+                </div>
+                <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-voyager/15 text-voyager text-xs font-bold mb-4 uppercase tracking-wider">
+                  <Users className="h-3 w-3" />
+                  Grade 1 to 5
+                </div>
+                <h3 className="text-2xl font-bold text-foreground mb-2">Studium Voyagers</h3>
+                <p className="text-sm leading-relaxed mb-6" style={{ color: "hsl(210 20% 30%)" }}>
+                  Focus: <strong className="text-foreground">{tiers[1].focusLabel}</strong> {tiers[1].focusDescription}
+                </p>
+                <Button
+                  className="rounded-full bg-voyager hover:bg-voyager/85 text-white font-semibold shadow-md"
+                >
+                  Learn More
+                </Button>
+              </div>
+            </div>
+          </FadeInSection>
         </div>
       </div>
 
@@ -107,8 +149,12 @@ const TierSelector = () => {
             <>
               <DialogHeader>
                 <div className="flex items-center gap-3 mb-1">
-                  <div className={`w-10 h-10 rounded-xl bg-${activeTier.color}/15 flex items-center justify-center`}>
-                    <activeTier.icon className={`h-5 w-5 text-${activeTier.color}`} />
+                  <div className={`w-10 h-10 rounded-xl flex items-center justify-center ${
+                    activeTier.id === "explorers" ? "bg-explorer/15" : "bg-voyager/15"
+                  }`}>
+                    <activeTier.icon className={`h-5 w-5 ${
+                      activeTier.id === "explorers" ? "text-explorer" : "text-voyager"
+                    }`} />
                   </div>
                   <div>
                     <DialogTitle className="text-xl font-bold">{activeTier.title}</DialogTitle>
@@ -127,8 +173,12 @@ const TierSelector = () => {
                 <p className="text-xs font-semibold text-foreground uppercase tracking-wider">What's included</p>
                 {activeTier.dialogDetails.highlights.map((h, i) => (
                   <div key={i} className="flex items-start gap-3">
-                    <div className={`w-8 h-8 rounded-lg bg-${activeTier.color}/10 flex items-center justify-center shrink-0 mt-0.5`}>
-                      <h.icon className={`h-4 w-4 text-${activeTier.color}`} />
+                    <div className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 mt-0.5 ${
+                      activeTier.id === "explorers" ? "bg-explorer/10" : "bg-voyager/10"
+                    }`}>
+                      <h.icon className={`h-4 w-4 ${
+                        activeTier.id === "explorers" ? "text-explorer" : "text-voyager"
+                      }`} />
                     </div>
                     <p className="text-sm text-foreground">{h.text}</p>
                   </div>
