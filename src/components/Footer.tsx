@@ -31,7 +31,7 @@ const Footer = () => {
         <div className="border-t border-background/10 pt-8 flex flex-col md:flex-row items-center justify-between gap-4">
           <div className="flex items-center gap-2">
             <img src={studiumLogo} alt="Studium" className="h-7 w-7 object-contain brightness-0 invert" />
-            <span className="font-bold text-lg">Studium</span>
+            <span className="font-bold text-lg">Studium <span style={{ fontFamily: "'Dancing Script', cursive" }} className="text-primary">Quest</span></span>
           </div>
           <p className="text-xs text-background/40">
             © {new Date().getFullYear()} Studium Quest. All rights reserved.

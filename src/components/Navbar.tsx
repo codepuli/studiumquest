@@ -18,7 +18,7 @@ const Navbar = () => {
       <div className="container mx-auto flex items-center justify-between h-16 px-4">
         <a href="#" className="flex items-center gap-2">
           <img alt="Studium Quest logo" className="h-9 w-9 object-contain" src="/lovable-uploads/25e16d80-1aa3-4243-83a5-589521821915.png" />
-          <span className="text-xl font-bold tracking-tight text-foreground">Studium</span>
+          <span className="text-xl font-bold tracking-tight text-foreground">Studium <span style={{ fontFamily: "'Dancing Script', cursive" }} className="text-primary">Quest</span></span>
         </a>
 
         {/* Desktop links */}
