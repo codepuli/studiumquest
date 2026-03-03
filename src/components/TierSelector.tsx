@@ -63,7 +63,7 @@ const TierSelector = () => {
       <div className="container mx-auto px-4">
         <FadeInSection className="text-center mb-16">
           <p className="text-sm font-semibold text-primary uppercase tracking-widest mb-3">Our Programs</p>
-          <h2 className="text-3xl md:text-4xl font-extrabold text-foreground mb-4">Choose Your Quest</h2>
+          <h2 className="text-2xl sm:text-3xl md:text-4xl font-extrabold text-foreground mb-4">Choose Your Quest</h2>
           <p className="text-muted-foreground max-w-xl mx-auto">
             Two tiers crafted for different stages of a child's learning journey.
           </p>

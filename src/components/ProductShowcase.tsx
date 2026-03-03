@@ -51,7 +51,7 @@ const ProductShowcase = () => {
       <div className="container mx-auto px-4">
         <FadeInSection className="text-center mb-16">
           <p className="text-sm font-semibold text-primary uppercase tracking-widest mb-3">The Studium Collection</p>
-          <h2 className="text-3xl md:text-4xl font-extrabold text-foreground mb-4">Screen-Free Collectible Wisdom</h2>
+          <h2 className="text-2xl sm:text-3xl md:text-4xl font-extrabold text-foreground mb-4">Screen-Free Collectible Wisdom</h2>
           <p className="text-muted-foreground max-w-xl mx-auto">
             Learning products designed to spark curiosity away from screens — through play, discovery, and collection.
           </p>
@@ -61,8 +61,8 @@ const ProductShowcase = () => {
           {products.map((product) => (
             <FadeInSection key={product.title}>
               <TiltCard className="bento-box h-full cursor-default">
-                <div className={`w-full h-48 rounded-[1.5rem] bg-gradient-to-br ${product.color} flex items-center justify-center mb-6`}>
-                  <product.icon className="h-16 w-16 text-primary/60" />
+                <div className={`w-full h-40 sm:h-48 rounded-[1.5rem] bg-gradient-to-br ${product.color} flex items-center justify-center mb-6`}>
+                  <product.icon className="h-12 w-12 sm:h-16 sm:w-16 text-primary/60" aria-hidden="true" />
                 </div>
                 <h3 className="text-xl font-bold text-foreground mb-2">{product.title}</h3>
                 <p className="text-muted-foreground text-sm leading-relaxed">{product.description}</p>
