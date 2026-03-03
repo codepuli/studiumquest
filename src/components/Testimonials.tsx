@@ -38,7 +38,7 @@ const Testimonials = () => {
       <div className="container mx-auto px-4">
         <FadeInSection className="text-center mb-16">
           <p className="text-sm font-semibold text-primary uppercase tracking-widest mb-3">Parent Feedback</p>
-          <h2 className="text-3xl md:text-4xl font-extrabold text-foreground mb-4">Loved by Families</h2>
+          <h2 className="text-2xl sm:text-3xl md:text-4xl font-extrabold text-foreground mb-4">Loved by Families</h2>
         </FadeInSection>
 
         <FadeInSection className="max-w-2xl mx-auto">

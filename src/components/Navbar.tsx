@@ -32,8 +32,8 @@ const Navbar = () => {
               {link.label}
             </a>
           )}
-          <Button asChild className="rounded-full font-semibold">
-            <a href="#contact">Learn more about Studium Quest Olympiads 2026</a>
+          <Button asChild className="rounded-full font-semibold text-sm">
+            <a href="#contact">Olympiads 2026</a>
           </Button>
         </div>
 
@@ -56,8 +56,8 @@ const Navbar = () => {
               {link.label}
             </a>
         )}
-          <Button asChild className="w-full rounded-full font-semibold">
-            <a href="#contact">Learn more about Studium Quest Olympiads 2026</a>
+          <Button asChild className="w-full rounded-full font-semibold text-sm">
+            <a href="#contact">Olympiads 2026</a>
           </Button>
         </div>
       }
