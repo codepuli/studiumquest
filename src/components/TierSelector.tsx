@@ -96,11 +96,21 @@ const TierSelector = () => {
                 <p className="text-sm leading-relaxed mb-6" style={{ color: "hsl(130 20% 30%)" }}>
                   Focus: <strong className="text-foreground">{tiers[0].focusLabel}</strong> {tiers[0].focusDescription}
                 </p>
-                <Button
-                  className="rounded-full bg-explorer hover:bg-explorer/85 text-white font-semibold shadow-md"
-                >
-                  Learn More
-                </Button>
+                <div className="flex flex-wrap gap-2">
+                  <Button className="rounded-full bg-explorer hover:bg-explorer/85 text-white font-semibold shadow-md">
+                    Learn More
+                  </Button>
+                  <Button
+                    asChild
+                    variant="outline"
+                    className="rounded-full border-explorer/40 text-explorer font-semibold bg-background/60 hover:bg-explorer/10"
+                    onClick={(e) => e.stopPropagation()}
+                  >
+                    <a href="https://tally.so/r/2EzXZj" target="_blank" rel="noopener noreferrer">
+                      Register Now
+                    </a>
+                  </Button>
+                </div>
               </div>
             </div>
           </FadeInSection>
@@ -186,21 +196,41 @@ const TierSelector = () => {
               </div>
 
               {/* Registration teaser */}
-              <div className="mt-4 p-4 rounded-2xl bg-primary/5 border border-primary/10">
-                <div className="flex items-center gap-2 mb-2">
-                  <Calendar className="h-4 w-4 text-primary" />
-                  <p className="text-sm font-semibold text-foreground">2026 Olympiad Registrations</p>
+              {activeTier.id === "explorers" ? (
+                <div className="mt-4 p-4 rounded-2xl bg-explorer/10 border border-explorer/20">
+                  <div className="flex items-center gap-2 mb-2">
+                    <Calendar className="h-4 w-4 text-explorer" />
+                    <p className="text-sm font-semibold text-foreground">
+                      Little Explorers 2026 Olympiad — registrations are LIVE
+                    </p>
+                  </div>
+                  <p className="text-sm text-muted-foreground leading-relaxed mb-3">
+                    Open to kids in Montessori & Kindergarten (below Grade 1).{" "}
+                    <strong className="text-foreground">Spots fill up fast — register today!</strong>
+                  </p>
+                  <Button asChild className="rounded-full bg-explorer hover:bg-explorer/85 text-white font-semibold w-full">
+                    <a href="https://tally.so/r/2EzXZj" target="_blank" rel="noopener noreferrer">
+                      Register Now
+                    </a>
+                  </Button>
                 </div>
-                <p className="text-sm text-muted-foreground leading-relaxed">
-                  Registration dates for the 2026 season will be announced very soon.{" "}
-                  <strong className="text-foreground">
-                    Spots are expected to fill up fast — be among the first to know!
-                  </strong>
-                </p>
-                <p className="text-xs text-primary font-semibold mt-2">
-                  💬 Message us on WhatsApp to get early access & priority updates.
-                </p>
-              </div>
+              ) : (
+                <div className="mt-4 p-4 rounded-2xl bg-primary/5 border border-primary/10">
+                  <div className="flex items-center gap-2 mb-2">
+                    <Calendar className="h-4 w-4 text-primary" />
+                    <p className="text-sm font-semibold text-foreground">2026 Olympiad Registrations</p>
+                  </div>
+                  <p className="text-sm text-muted-foreground leading-relaxed">
+                    Registration dates for the 2026 season will be announced very soon.{" "}
+                    <strong className="text-foreground">
+                      Spots are expected to fill up fast — be among the first to know!
+                    </strong>
+                  </p>
+                  <p className="text-xs text-primary font-semibold mt-2">
+                    💬 Message us on WhatsApp to get early access & priority updates.
+                  </p>
+                </div>
+              )}
             </>
           )}
         </DialogContent>
