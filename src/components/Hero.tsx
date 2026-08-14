@@ -1,10 +1,25 @@
 import { Button } from "@/components/ui/button";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, Sparkles } from "lucide-react";
+
+const REGISTRATION_URL = "https://tally.so/r/2EzXZj";
 
 const Hero = () => {
   return (
     <section className="relative min-h-screen flex items-center justify-center dot-grid pt-16">
       <div className="container mx-auto px-4 py-20 text-center max-w-3xl">
+        <a
+          href={REGISTRATION_URL}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="inline-flex items-center gap-2 rounded-full border border-explorer/30 bg-explorer/10 px-4 py-2 mb-6 text-xs sm:text-sm font-semibold text-explorer hover:bg-explorer/20 transition-colors"
+        >
+          <span className="relative flex h-2 w-2">
+            <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-explorer opacity-75" />
+            <span className="relative inline-flex h-2 w-2 rounded-full bg-explorer" />
+          </span>
+          Little Explorers 2026 Olympiad registrations are LIVE
+          <ArrowRight className="h-3.5 w-3.5" />
+        </a>
         <h1 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-extrabold tracking-tight text-foreground leading-tight mb-6">
           India's First GK Olympiad{" "}
           <span className="text-primary">for Kids</span>
@@ -17,13 +32,14 @@ const Hero = () => {
         </p>
         <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
           <Button asChild size="lg" className="rounded-full text-sm sm:text-base font-semibold px-6 sm:px-8 gap-2 w-full sm:w-auto">
-            <a href="#contact">
-              Learn more about Olympiads 2026
+            <a href={REGISTRATION_URL} target="_blank" rel="noopener noreferrer">
+              <Sparkles className="h-4 w-4" />
+              Register for Little Explorers 2026
               <ArrowRight className="h-4 w-4" />
             </a>
           </Button>
           <Button asChild variant="outline" size="lg" className="rounded-full text-sm sm:text-base font-semibold px-6 sm:px-8 w-full sm:w-auto">
-            <a href="#products">Explore Products</a>
+            <a href="#contact">Learn more about Olympiads 2026</a>
           </Button>
         </div>
       </div>
