@@ -22,10 +22,6 @@ const Footer = () => {
             <Mail className="h-4 w-4 text-primary" />
             hello@studiumquest.com
           </div>
-          <div className="flex items-center gap-2 text-background/70">
-            <Phone className="h-4 w-4 text-primary" />
-            +91 94487 26549
-          </div>
         </div>
 
         <div className="border-t border-background/10 pt-8 flex flex-col md:flex-row items-center justify-between gap-4">
