@@ -1,4 +1,4 @@
-import { MapPin, Mail, Phone } from "lucide-react";
+import { MapPin, Mail } from "lucide-react";
 import studiumLogo from "@/assets/studium-logo.png";
 
 const Footer = () => {
@@ -21,10 +21,6 @@ const Footer = () => {
           <div className="flex items-center gap-2 text-background/70">
             <Mail className="h-4 w-4 text-primary" />
             hello@studiumquest.com
-          </div>
-          <div className="flex items-center gap-2 text-background/70">
-            <Phone className="h-4 w-4 text-primary" />
-            +91 94487 26549
           </div>
         </div>
 
