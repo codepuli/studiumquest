@@ -3,6 +3,7 @@ import Hero from "@/components/Hero";
 import ProductShowcase from "@/components/ProductShowcase";
 import TierSelector from "@/components/TierSelector";
 import Testimonials from "@/components/Testimonials";
+import Founder from "@/components/Founder";
 import Footer from "@/components/Footer";
 import WhatsAppButton from "@/components/WhatsAppButton";
 
