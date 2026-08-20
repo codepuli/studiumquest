@@ -15,6 +15,7 @@ const Index = () => {
       <ProductShowcase />
       <TierSelector />
       <Testimonials />
+      <Founder />
       <Footer />
       <WhatsAppButton />
     </main>
