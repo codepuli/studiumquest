@@ -1,7 +1,12 @@
 import { Button } from "@/components/ui/button";
 import { ArrowRight, Sparkles } from "lucide-react";
+import hero640 from "@/assets/le-hero-640.webp.asset.json";
+import hero960 from "@/assets/le-hero-960.webp.asset.json";
+import hero1280 from "@/assets/le-hero-1280.webp.asset.json";
+import heroJpg from "@/assets/le-hero-1280.jpg.asset.json";
 
 const REGISTRATION_URL = "https://tally.so/r/2EzXZj";
+
 
 const Hero = () => {
   return (
