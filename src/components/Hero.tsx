@@ -1,7 +1,12 @@
 import { Button } from "@/components/ui/button";
 import { ArrowRight, Sparkles } from "lucide-react";
+import hero640 from "@/assets/le-hero-640.webp.asset.json";
+import hero960 from "@/assets/le-hero-960.webp.asset.json";
+import hero1280 from "@/assets/le-hero-1280.webp.asset.json";
+import heroJpg from "@/assets/le-hero-1280.jpg.asset.json";
 
 const REGISTRATION_URL = "https://tally.so/r/2EzXZj";
+
 
 const Hero = () => {
   return (
@@ -42,6 +47,31 @@ const Hero = () => {
             <a href="#contact">Learn more about Olympiads 2026</a>
           </Button>
         </div>
+
+        <a
+          href={REGISTRATION_URL}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="group mt-12 block overflow-hidden rounded-[32px] border border-border shadow-xl transition-transform duration-300 hover:scale-[1.01]"
+        >
+          <picture>
+            <source
+              type="image/webp"
+              srcSet={`${hero640.url} 640w, ${hero960.url} 960w, ${hero1280.url} 1280w`}
+              sizes="(max-width: 768px) 100vw, 768px"
+            />
+            <img
+              src={heroJpg.url}
+              width={1408}
+              height={768}
+              alt="Kindergarten children exploring a Studium Quest activity book together — register for the Little Explorers Olympiad"
+              className="w-full h-auto"
+              fetchPriority="high"
+              decoding="async"
+            />
+          </picture>
+        </a>
+
       </div>
     </section>
   );
