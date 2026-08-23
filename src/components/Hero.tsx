@@ -1,9 +1,9 @@
 import { Button } from "@/components/ui/button";
 import { ArrowRight, Sparkles } from "lucide-react";
-import hero640 from "@/assets/le-hero-640.webp.asset.json";
-import hero960 from "@/assets/le-hero-960.webp.asset.json";
-import hero1280 from "@/assets/le-hero-1280.webp.asset.json";
-import heroJpg from "@/assets/le-hero-1280.jpg.asset.json";
+import hero640 from "@/assets/le-hero-640.webp";
+import hero960 from "@/assets/le-hero-960.webp";
+import hero1280 from "@/assets/le-hero-1280.webp";
+import heroJpg from "@/assets/le-hero-1280.jpg";
 
 const REGISTRATION_URL = "https://tally.so/r/2EzXZj";
 
@@ -57,11 +57,11 @@ const Hero = () => {
           <picture>
             <source
               type="image/webp"
-              srcSet={`${hero640.url} 640w, ${hero960.url} 960w, ${hero1280.url} 1280w`}
+              srcSet={`${hero640} 640w, ${hero960} 960w, ${hero1280} 1280w`}
               sizes="(max-width: 768px) 100vw, 768px"
             />
             <img
-              src={heroJpg.url}
+              src={heroJpg}
               width={1408}
               height={768}
               alt="Kindergarten children exploring a Studium Quest activity book together — register for the Little Explorers Olympiad"
