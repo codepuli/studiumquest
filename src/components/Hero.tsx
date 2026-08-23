@@ -72,6 +72,20 @@ const Hero = () => {
           </picture>
         </a>
 
+        <div className="mt-6 flex flex-col sm:flex-row items-center justify-center gap-3">
+          <Button asChild size="lg" className="rounded-full text-sm sm:text-base font-semibold px-6 sm:px-8 gap-2 w-full sm:w-auto">
+            <a href={REGISTRATION_URL} target="_blank" rel="noopener noreferrer">
+              <Sparkles className="h-4 w-4" />
+              Register for Little Explorers 2026
+              <ArrowRight className="h-4 w-4" />
+            </a>
+          </Button>
+        </div>
+        <p className="mt-3 text-sm text-muted-foreground">
+          Limited slots for the 2026 edition. Register now to secure your child's place.
+        </p>
+
+
       </div>
     </section>
   );
