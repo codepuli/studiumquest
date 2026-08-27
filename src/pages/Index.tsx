@@ -1,5 +1,6 @@
 import Navbar from "@/components/Navbar";
 import Hero from "@/components/Hero";
+import VideoSection from "@/components/VideoSection";
 import ProductShowcase from "@/components/ProductShowcase";
 import TierSelector from "@/components/TierSelector";
 import Testimonials from "@/components/Testimonials";
@@ -12,6 +13,7 @@ const Index = () => {
     <main className="min-h-screen bg-background">
       <Navbar />
       <Hero />
+      <VideoSection />
       <ProductShowcase />
       <TierSelector />
       <Testimonials />
