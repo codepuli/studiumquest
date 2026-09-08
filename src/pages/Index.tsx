@@ -17,6 +17,7 @@ const Index = () => {
       <VideoSection />
       <ProductShowcase />
       <TierSelector />
+      <Worksheets />
       <Testimonials />
       <Founder />
       <Footer />
