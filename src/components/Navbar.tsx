@@ -6,6 +6,7 @@ import studiumLogo from "@/assets/studium-logo.png";
 const navLinks = [
 { label: "Products", href: "#products" },
 { label: "Programs", href: "#programs" },
+{ label: "Worksheets", href: "#worksheets" },
 { label: "Testimonials", href: "#testimonials" },
 { label: "Contact", href: "#contact" }];
 
