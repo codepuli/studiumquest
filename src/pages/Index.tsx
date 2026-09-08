@@ -3,6 +3,7 @@ import Hero from "@/components/Hero";
 import VideoSection from "@/components/VideoSection";
 import ProductShowcase from "@/components/ProductShowcase";
 import TierSelector from "@/components/TierSelector";
+import Worksheets from "@/components/Worksheets";
 import Testimonials from "@/components/Testimonials";
 import Founder from "@/components/Founder";
 import Footer from "@/components/Footer";
