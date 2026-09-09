@@ -39,7 +39,7 @@ const Worksheets = () => {
             <FadeInSection key={ws.title}>
               <div className="bento-box grid md:grid-cols-[240px_1fr] gap-6 items-center">
                 <a
-                  href={ws.href}
+                  href={TALLY_FORM_URL}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="block rounded-[1.5rem] overflow-hidden border border-border shadow-sm hover:shadow-md transition-shadow"
@@ -60,9 +60,9 @@ const Worksheets = () => {
                   <p className="text-muted-foreground text-sm leading-relaxed mb-4">{ws.description}</p>
                   <div className="flex flex-col sm:flex-row items-center gap-3">
                     <Button asChild className="bg-primary text-primary-foreground hover:bg-primary/90 rounded-full px-6">
-                      <a href={ws.href} download={ws.downloadName}>
+                      <a href={TALLY_FORM_URL} target="_blank" rel="noopener noreferrer">
                         <Download className="h-4 w-4 mr-2" aria-hidden="true" />
-                        Download Free Worksheet
+                        Get Free Worksheet
                       </a>
                     </Button>
                     <span className="inline-flex items-center gap-1.5 text-xs text-muted-foreground">
@@ -70,6 +70,9 @@ const Worksheets = () => {
                       PDF · {ws.pages} · Print-friendly
                     </span>
                   </div>
+                  <p className="text-xs text-muted-foreground mt-3 max-w-sm">
+                    Enter your details on the next page — the worksheet downloads automatically.
+                  </p>
                 </div>
               </div>
             </FadeInSection>
