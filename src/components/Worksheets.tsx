@@ -3,6 +3,10 @@ import { Download, FileText, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import worksheetPreview from "@/assets/worksheet-1-preview.jpg";
 
+// Free Tally form gate: replace with your published Tally form URL,
+// and set the form's post-submit redirect to /worksheet-1-little-explorers.pdf
+const TALLY_FORM_URL = "https://tally.so/r/REPLACE_WITH_YOUR_FORM_ID";
+
 const worksheets = [
   {
     title: "Little Explorers Worksheet 1",
