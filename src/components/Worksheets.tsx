@@ -5,10 +5,6 @@ import worksheet1Preview from "@/assets/worksheet-1-preview.jpg";
 import worksheet2Preview from "@/assets/worksheet-2-preview.jpg";
 import workbookPreview from "@/assets/workbook-preview.jpg";
 
-// Free Tally form gate: replace with your published Tally form URL,
-// and set the form's post-submit redirect to the worksheet PDF
-const TALLY_FORM_URL = "https://tally.so/r/REPLACE_WITH_YOUR_FORM_ID";
-
 const worksheets = [
   {
     title: "Little Explorers Kindergarten Workbook",
@@ -70,9 +66,8 @@ const Worksheets = () => {
             <FadeInSection key={ws.title}>
               <div className={`bento-box grid md:grid-cols-[240px_1fr] gap-6 items-center ${ws.featured ? "ring-2 ring-primary/40" : ""}`}>
                 <a
-                  href={TALLY_FORM_URL}
-                  target="_blank"
-                  rel="noopener noreferrer"
+                  href={ws.href}
+                  download={ws.downloadName}
                   className="block rounded-[1.5rem] overflow-hidden border border-border shadow-sm hover:shadow-md transition-shadow"
                 >
                   <img
@@ -105,9 +100,9 @@ const Worksheets = () => {
                   </div>
                   <div className="flex flex-col sm:flex-row items-center gap-3">
                     <Button asChild className="bg-primary text-primary-foreground hover:bg-primary/90 rounded-full px-6">
-                      <a href={TALLY_FORM_URL} target="_blank" rel="noopener noreferrer">
+                      <a href={ws.href} download={ws.downloadName}>
                         <Download className="h-4 w-4 mr-2" aria-hidden="true" />
-                        Get Free {ws.badge}
+                        Download Free {ws.badge}
                       </a>
                     </Button>
                     <span className="inline-flex items-center gap-1.5 text-xs text-muted-foreground">
@@ -115,9 +110,6 @@ const Worksheets = () => {
                       PDF · {ws.pages} · Print-friendly
                     </span>
                   </div>
-                  <p className="text-xs text-muted-foreground mt-3 max-w-sm">
-                    Enter your details on the next page — the {ws.badge.toLowerCase()} downloads automatically.
-                  </p>
                 </div>
               </div>
             </FadeInSection>
