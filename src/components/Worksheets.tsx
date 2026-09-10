@@ -100,9 +100,9 @@ const Worksheets = () => {
                   </div>
                   <div className="flex flex-col sm:flex-row items-center gap-3">
                     <Button asChild className="bg-primary text-primary-foreground hover:bg-primary/90 rounded-full px-6">
-                      <a href={TALLY_FORM_URL} target="_blank" rel="noopener noreferrer">
+                      <a href={ws.href} download={ws.downloadName}>
                         <Download className="h-4 w-4 mr-2" aria-hidden="true" />
-                        Get Free {ws.badge}
+                        Download Free {ws.badge}
                       </a>
                     </Button>
                     <span className="inline-flex items-center gap-1.5 text-xs text-muted-foreground">
@@ -110,9 +110,6 @@ const Worksheets = () => {
                       PDF · {ws.pages} · Print-friendly
                     </span>
                   </div>
-                  <p className="text-xs text-muted-foreground mt-3 max-w-sm">
-                    Enter your details on the next page — the {ws.badge.toLowerCase()} downloads automatically.
-                  </p>
                 </div>
               </div>
             </FadeInSection>
