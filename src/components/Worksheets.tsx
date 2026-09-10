@@ -66,9 +66,8 @@ const Worksheets = () => {
             <FadeInSection key={ws.title}>
               <div className={`bento-box grid md:grid-cols-[240px_1fr] gap-6 items-center ${ws.featured ? "ring-2 ring-primary/40" : ""}`}>
                 <a
-                  href={TALLY_FORM_URL}
-                  target="_blank"
-                  rel="noopener noreferrer"
+                  href={ws.href}
+                  download={ws.downloadName}
                   className="block rounded-[1.5rem] overflow-hidden border border-border shadow-sm hover:shadow-md transition-shadow"
                 >
                   <img
