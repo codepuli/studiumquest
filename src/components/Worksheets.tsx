@@ -5,10 +5,6 @@ import worksheet1Preview from "@/assets/worksheet-1-preview.jpg";
 import worksheet2Preview from "@/assets/worksheet-2-preview.jpg";
 import workbookPreview from "@/assets/workbook-preview.jpg";
 
-// Free Tally form gate: replace with your published Tally form URL,
-// and set the form's post-submit redirect to the worksheet PDF
-const TALLY_FORM_URL = "https://tally.so/r/REPLACE_WITH_YOUR_FORM_ID";
-
 const worksheets = [
   {
     title: "Little Explorers Kindergarten Workbook",
