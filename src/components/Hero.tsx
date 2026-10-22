@@ -51,7 +51,7 @@ const HeroCarousel = () => {
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
     >
-      <div className="relative grid aspect-[1408/768] overflow-hidden rounded-[32px] border border-border shadow-xl">
+      <div className="relative aspect-[1408/768] overflow-hidden rounded-[32px] border border-border shadow-xl">
         {slides.map((slide, i) => (
           <a
             key={slide.key}
@@ -60,7 +60,7 @@ const HeroCarousel = () => {
             rel={slide.href.startsWith("http") ? "noopener noreferrer" : undefined}
             aria-hidden={i !== active}
             tabIndex={i === active ? 0 : -1}
-            className={`col-start-1 row-start-1 block transition-opacity duration-700 ${
+            className={`absolute inset-0 block transition-opacity duration-700 ${
               i === active ? "opacity-100" : "opacity-0 pointer-events-none"
             }`}
           >
