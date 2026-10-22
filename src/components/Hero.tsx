@@ -1,11 +1,101 @@
+import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { ArrowRight, Sparkles } from "lucide-react";
 import hero640 from "@/assets/le-hero-640.webp";
 import hero960 from "@/assets/le-hero-960.webp";
 import hero1280 from "@/assets/le-hero-1280.webp";
 import heroJpg from "@/assets/le-hero-1280.jpg";
+import banner640 from "@/assets/banner-640.webp";
+import banner960 from "@/assets/banner-960.webp";
+import banner1280 from "@/assets/banner-1280.webp";
+import bannerJpg from "@/assets/workbook-launch-banner.jpg";
 
 const REGISTRATION_URL = "https://tally.so/r/2EzXZj";
+
+const slides = [
+  {
+    key: "register",
+    href: REGISTRATION_URL,
+    alt: "Kindergarten children exploring a Studium Quest activity book together — register for the Little Explorers Olympiad",
+    srcSet: `${hero640} 640w, ${hero960} 960w, ${hero1280} 1280w`,
+    src: heroJpg,
+    width: 1408,
+    height: 768,
+    isPicture: true,
+  },
+  {
+    key: "launching",
+    href: "#worksheets",
+    alt: "A smiling kindergarten girl holding the Little Explorers Workbook for Kindergarten — printed workbooks launching soon from Studium Quest",
+    srcSet: `${banner640} 640w, ${banner960} 960w, ${banner1280} 1280w`,
+    src: bannerJpg,
+    width: 1536,
+    height: 1024,
+    isPicture: false,
+  },
+];
+
+const HeroCarousel = () => {
+  const [active, setActive] = useState(0);
+  const [paused, setPaused] = useState(false);
+
+  useEffect(() => {
+    if (paused) return;
+    const timer = setInterval(() => setActive((prev) => (prev + 1) % slides.length), 6000);
+    return () => clearInterval(timer);
+  }, [paused]);
+
+  return (
+    <div
+      className="mt-12"
+      onMouseEnter={() => setPaused(true)}
+      onMouseLeave={() => setPaused(false)}
+    >
+      <div className="relative aspect-[1408/768] overflow-hidden rounded-[32px] border border-border shadow-xl">
+        {slides.map((slide, i) => (
+          <a
+            key={slide.key}
+            href={slide.href}
+            target={slide.href.startsWith("http") ? "_blank" : undefined}
+            rel={slide.href.startsWith("http") ? "noopener noreferrer" : undefined}
+            aria-hidden={i !== active}
+            tabIndex={i === active ? 0 : -1}
+            className={`absolute inset-0 block transition-opacity duration-700 ${
+              i === active ? "opacity-100" : "opacity-0 pointer-events-none"
+            }`}
+          >
+            <picture>
+              <source type="image/webp" srcSet={slide.srcSet} sizes="(max-width: 768px) 100vw, 768px" />
+              <img
+                src={slide.src}
+                width={slide.width}
+                height={slide.height}
+                alt={slide.alt}
+                className="h-full w-full object-cover"
+                loading={i === 0 ? "eager" : "lazy"}
+                fetchPriority={i === 0 ? "high" : undefined}
+                decoding="async"
+              />
+            </picture>
+          </a>
+        ))}
+      </div>
+
+      <div className="flex justify-center gap-2 mt-5">
+        {slides.map((slide, i) => (
+          <button
+            key={slide.key}
+            onClick={() => setActive(i)}
+            className={`h-2.5 rounded-full transition-all ${
+              i === active ? "w-6 bg-primary" : "w-2.5 bg-border hover:bg-muted-foreground/40"
+            }`}
+            aria-label={slide.key === "register" ? "Show registration banner" : "Show launching soon banner"}
+          />
+        ))}
+      </div>
+    </div>
+  );
+};
 
 
 const Hero = () => {
@@ -48,29 +138,7 @@ const Hero = () => {
           </Button>
         </div>
 
-        <a
-          href={REGISTRATION_URL}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="group mt-12 block overflow-hidden rounded-[32px] border border-border shadow-xl transition-transform duration-300 hover:scale-[1.01]"
-        >
-          <picture>
-            <source
-              type="image/webp"
-              srcSet={`${hero640} 640w, ${hero960} 960w, ${hero1280} 1280w`}
-              sizes="(max-width: 768px) 100vw, 768px"
-            />
-            <img
-              src={heroJpg}
-              width={1408}
-              height={768}
-              alt="Kindergarten children exploring a Studium Quest activity book together — register for the Little Explorers Olympiad"
-              className="w-full h-auto"
-              fetchPriority="high"
-              decoding="async"
-            />
-          </picture>
-        </a>
+        <HeroCarousel />
 
         <div className="mt-6 flex flex-col sm:flex-row items-center justify-center gap-3">
           <Button asChild size="lg" className="rounded-full text-sm sm:text-base font-semibold px-6 sm:px-8 gap-2 w-full sm:w-auto">
