@@ -138,29 +138,7 @@ const Hero = () => {
           </Button>
         </div>
 
-        <a
-          href={REGISTRATION_URL}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="group mt-12 block overflow-hidden rounded-[32px] border border-border shadow-xl transition-transform duration-300 hover:scale-[1.01]"
-        >
-          <picture>
-            <source
-              type="image/webp"
-              srcSet={`${hero640} 640w, ${hero960} 960w, ${hero1280} 1280w`}
-              sizes="(max-width: 768px) 100vw, 768px"
-            />
-            <img
-              src={heroJpg}
-              width={1408}
-              height={768}
-              alt="Kindergarten children exploring a Studium Quest activity book together — register for the Little Explorers Olympiad"
-              className="w-full h-auto"
-              fetchPriority="high"
-              decoding="async"
-            />
-          </picture>
-        </a>
+        <HeroCarousel />
 
         <div className="mt-6 flex flex-col sm:flex-row items-center justify-center gap-3">
           <Button asChild size="lg" className="rounded-full text-sm sm:text-base font-semibold px-6 sm:px-8 gap-2 w-full sm:w-auto">
