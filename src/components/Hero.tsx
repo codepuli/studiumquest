@@ -29,8 +29,8 @@ const slides = [
     alt: "A smiling kindergarten girl holding the Little Explorers Workbook for Kindergarten — printed workbooks launching soon from Studium Quest",
     srcSet: `${banner640} 640w, ${banner960} 960w, ${banner1280} 1280w`,
     src: bannerJpg,
-    width: 1600,
-    height: 912,
+    width: 1536,
+    height: 1024,
     isPicture: false,
   },
 ];
