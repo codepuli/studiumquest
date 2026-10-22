@@ -1,9 +1,14 @@
+import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { ArrowRight, Sparkles } from "lucide-react";
 import hero640 from "@/assets/le-hero-640.webp";
 import hero960 from "@/assets/le-hero-960.webp";
 import hero1280 from "@/assets/le-hero-1280.webp";
 import heroJpg from "@/assets/le-hero-1280.jpg";
+import banner640 from "@/assets/banner-640.webp";
+import banner960 from "@/assets/banner-960.webp";
+import banner1280 from "@/assets/banner-1280.webp";
+import bannerJpg from "@/assets/workbook-launch-banner.jpg";
 
 const REGISTRATION_URL = "https://tally.so/r/2EzXZj";
 
