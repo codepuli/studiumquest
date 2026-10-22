@@ -51,7 +51,7 @@ const HeroCarousel = () => {
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
     >
-      <div className="relative grid aspect-video overflow-hidden rounded-[32px] border border-border shadow-xl">
+      <div className="relative grid aspect-[1408/768] overflow-hidden rounded-[32px] border border-border shadow-xl">
         {slides.map((slide, i) => (
           <a
             key={slide.key}
