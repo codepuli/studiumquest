@@ -1,0 +1,2511 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Curiosity Play — Pip the Panda</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    /* Base typography and smooth touch interactions */
+    :root {
+      --parent-bg: #FAF8F5;
+      --parent-text: #1E293B;
+      --nap-bg: #1E2B4A;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      margin: 0;
+      padding: 0;
+      overflow-x: hidden;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    .font-playful {
+      font-family: 'Fredoka', 'Inter', sans-serif;
+    }
+
+    /* Gentle animations for kindergarten play */
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-7px); }
+    }
+
+    @keyframes pipBounce {
+      0%, 100% { transform: scale(1) rotate(0deg); }
+      25% { transform: scale(1.08) rotate(-4deg); }
+      50% { transform: scale(0.97) rotate(4deg); }
+      75% { transform: scale(1.05) rotate(-2deg); }
+    }
+
+    @keyframes softWiggle {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-8px) rotate(-1.5deg); }
+      40% { transform: translateX(8px) rotate(1.5deg); }
+      60% { transform: translateX(-6px) rotate(-1deg); }
+      80% { transform: translateX(6px) rotate(1deg); }
+    }
+
+    @keyframes starPop {
+      0% { transform: scale(0.2) translateY(10px); opacity: 0; }
+      60% { transform: scale(1.25) translateY(-18px); opacity: 1; }
+      100% { transform: scale(0.9) translateY(-38px); opacity: 0; }
+    }
+
+    @keyframes twinkle {
+      0%, 100% { opacity: 0.25; transform: scale(0.85); }
+      50% { opacity: 1; transform: scale(1.15); }
+    }
+
+    @keyframes gentleCheer {
+      0%, 100% { transform: translateY(0px) scale(1); }
+      30% { transform: translateY(-10px) scale(1.05) rotate(-3deg); }
+      65% { transform: translateY(-4px) scale(1.03) rotate(3deg); }
+    }
+
+    .animate-float-slow {
+      animation: floatSlow 3.4s ease-in-out infinite;
+    }
+
+    .animate-pip-speaking {
+      animation: pipBounce 0.72s ease-in-out infinite;
+    }
+
+    .animate-pip-cheer {
+      animation: gentleCheer 1.3s ease-in-out infinite;
+    }
+
+    .animate-soft-wiggle {
+      animation: softWiggle 0.45s ease-in-out;
+    }
+
+    .star-burst-item {
+      animation: starPop 0.95s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    .twinkle-star {
+      animation: twinkle 2.8s ease-in-out infinite;
+    }
+
+    /* Oversized touch targets (>= 88x88px) */
+    .kid-touch-target {
+      min-width: 88px;
+      min-height: 88px;
+      touch-action: manipulation;
+    }
+
+    .voice-wave-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+    }
+
+    .voice-wave-bar {
+      width: 3px;
+      height: 11px;
+      border-radius: 999px;
+      background: currentColor;
+      animation: pipBounce 0.65s ease-in-out infinite;
+    }
+
+    .voice-wave-bar:nth-child(2) {
+      height: 16px;
+      animation-delay: 0.14s;
+    }
+
+    .voice-wave-bar:nth-child(3) {
+      height: 9px;
+      animation-delay: 0.28s;
+    }
+  </style>
+</head>
+<body class="bg-[#FAF8F5] text-[#1E293B]">
+  <div id="app" class="min-h-screen w-full flex flex-col"></div>
+
+  <script>
+    /**
+     * Curiosity Play Application State & Engines
+     * - Zero personal data collection, zero external links, zero cookies/analytics.
+     * - Three views: 'parent' (Grown-Ups First), 'kid' (Playground), 'naptime' (Gentle Exit).
+     * - Built-in Speech Synthesis + Web Audio API gentle chimes.
+     */
+    (function () {
+      // -----------------------------
+      // 1. MASCOT VOICEOVER LINES (< 10 words, no negative words)
+      // -----------------------------
+      const MASCOT_LINES = {
+        welcome: [
+          "Hi friend! I'm Pip! Ready to play?",
+          "Yay, you're here! Let's explore together!",
+          "Tap a big picture to start playing!"
+        ],
+        explain: [
+          "Listen closely... then tap your favorite pick!",
+          "Tap the picture that fits best... I'll wait!",
+          "Want to hear again? Tap my tummy or ear!",
+          "Look at every picture before you tap!"
+        ],
+        celebrate: [
+          "Woohoo! You found it... high five!",
+          "Super smart! Look at those shiny stars!",
+          "Awesome job! You're a wonderful explorer!",
+          "Ding-ding! That one fits just right!",
+          "Hooray! Let's keep going together!"
+        ],
+        redirect: [
+          "Ooh, good try... let's look again.",
+          "Almost! Tap another picture to try.",
+          "Let's peek at the other pictures together!",
+          "So close! Tap me to hear again."
+        ],
+        gameComplete: [
+          "Yay! You finished every round! What awesome exploring!",
+          "All rounds complete! Pip is cheering for you!",
+          "You did it! Every single round is finished!"
+        ],
+        naptime: [
+          "Yawn... Pip is getting sleepy now.",
+          "Fun playing today... time for a cozy rest.",
+          "Wave bye-bye to Pip... see you soon!",
+          "Time to hand the device back!"
+        ]
+      };
+
+      // -----------------------------
+      // 2. STORYBOOK SVG ILLUSTRATION GENERATOR
+      // -----------------------------
+      function renderIllustration(key, sizeClass = "w-20 h-20") {
+        const svgs = {
+          bird: `<svg viewBox="0 0 120 120" class="${sizeClass}" aria-hidden="true">
+            <defs>
+              <radialGradient id="birdBodyGrad" cx="35%" cy="30%" r="70%">
+                <stop offset="0%" stop-color="#7DD3FC"/>
+                <stop offset="55%" stop-color="#0EA5E9"/>
+                <stop offset="100%" stop-color="#0369A1"/>
+              </radialGradient>
+              <linearGradient id="birdWingGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#E0F2FE"/>
+                <stop offset="100%" stop-color="#38BDF8"/>
+              </linearGradient>
+              <linearGradient id="beakGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#FBBF24"/>
+                <stop offset="100%" stop-color="#D97706"/>
+              </linearGradient>
+            </defs>
+            <ellipse cx="60" cy="99" rx="22" ry="5" fill="#0F172A" opacity="0.12"/>
+            <!-- Tail feathers -->
+            <path d="M34 66 L14 57 L20 69 L12 75 L36 74 Z" fill="#0284C7" stroke="#0C4A6E" stroke-width="2.5" stroke-linejoin="round"/>
+            <!-- Body -->
+            <ellipse cx="56" cy="68" rx="27" ry="20" fill="url(#birdBodyGrad)" stroke="#0C4A6E" stroke-width="3"/>
+            <!-- Soft belly highlight -->
+            <ellipse cx="61" cy="73" rx="15" ry="11" fill="#E0F2FE" opacity="0.55"/>
+            <!-- Head crest -->
+            <path d="M72 37 Q70 23 78 27 Q81 21 84 32" fill="none" stroke="#0284C7" stroke-width="3.5" stroke-linecap="round"/>
+            <!-- Head -->
+            <circle cx="79" cy="51" r="15.5" fill="url(#birdBodyGrad)" stroke="#0C4A6E" stroke-width="3"/>
+            <!-- Cheeks -->
+            <circle cx="77" cy="56" r="4.5" fill="#FDA4AF" opacity="0.6"/>
+            <!-- Expressive eye -->
+            <circle cx="83" cy="48" r="4.5" fill="#0F172A"/>
+            <circle cx="84.5" cy="46.5" r="1.7" fill="#FFFFFF"/>
+            <!-- Beak -->
+            <polygon points="93,48 108,52 93,57" fill="url(#beakGrad)" stroke="#92400E" stroke-width="2.4" stroke-linejoin="round"/>
+            <!-- Layered wing -->
+            <path d="M40 62 C44 50 64 49 69 61 C65 71 46 72 40 62 Z" fill="url(#birdWingGrad)" stroke="#0369A1" stroke-width="2.6"/>
+            <!-- Legs -->
+            <path d="M51 87 L49 98 M45 98 L53 98 M63 87 L65 98 M61 98 L69 98" fill="none" stroke="#B45309" stroke-width="3" stroke-linecap="round"/>
+          </svg>`,
+
+          airplane: `<svg viewBox="0 0 120 120" class="${sizeClass}" aria-hidden="true">
+            <defs>
+              <linearGradient id="planeFuselage" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stop-color="#FFFFFF"/>
+                <stop offset="70%" stop-color="#E2E8F0"/>
+                <stop offset="100%" stop-color="#CBD5E1"/>
+              </linearGradient>
+              <linearGradient id="planeWingBlue" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#60A5FA"/>
+                <stop offset="100%" stop-color="#1D4ED8"/>
+              </linearGradient>
+              <linearGradient id="planeTailRed" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#F87171"/>
+                <stop offset="100%" stop-color="#DC2626"/>
+              </linearGradient>
+            </defs>
+            <ellipse cx="60" cy="98" rx="34" ry="5" fill="#0F172A" opacity="0.1"/>
+            <!-- Soft motion puff -->
+            <circle cx="15" cy="66" r="5" fill="#E0F2FE" opacity="0.85"/>
+            <circle cx="9" cy="72" r="3.5" fill="#BAE6FD" opacity="0.7"/>
+            <!-- Tail fin -->
+            <path d="M26 58 L14 33 L29 33 L42 58 Z" fill="url(#planeTailRed)" stroke="#7F1D1D" stroke-width="2.8" stroke-linejoin="round"/>
+            <!-- Main fuselage -->
+            <path d="M18 62 L88 55 C101 55 106 60 105 66 C104 71 96 73 84 73 L25 74 L14 60 Z" fill="url(#planeFuselage)" stroke="#1E293B" stroke-width="3" stroke-linejoin="round"/>
+            <!-- Red accent stripe -->
+            <path d="M22 69 L98 67" stroke="#EF4444" stroke-width="3.2" stroke-linecap="round"/>
+            <!-- Top wing -->
+            <path d="M46 60 L69 29 L83 29 L65 60 Z" fill="url(#planeWingBlue)" stroke="#1E3A8A" stroke-width="2.8" stroke-linejoin="round"/>
+            <!-- Windows -->
+            <circle cx="74" cy="62" r="2.8" fill="#38BDF8" stroke="#0369A1" stroke-width="1.2"/>
+            <circle cx="82" cy="62" r="2.8" fill="#38BDF8" stroke="#0369A1" stroke-width="1.2"/>
+            <circle cx="90" cy="62" r="2.8" fill="#38BDF8" stroke="#0369A1" stroke-width="1.2"/>
+            <!-- Lower wing -->
+            <path d="M51 71 L71 93 L83 93 L67 71 Z" fill="url(#planeWingBlue)" stroke="#1E3A8A" stroke-width="2.8" stroke-linejoin="round"/>
+          </svg>`,
+
+          butterfly: `<svg viewBox="0 0 120 120" class="${sizeClass}" aria-hidden="true">
+            <defs>
+              <radialGradient id="wingViolet" cx="35%" cy="30%" r="70%">
+                <stop offset="0%" stop-color="#E9D5FF"/>
+                <stop offset="55%" stop-color="#C084FC"/>
+                <stop offset="100%" stop-color="#7E22CE"/>
+              </radialGradient>
+              <radialGradient id="wingPink" cx="35%" cy="30%" r="70%">
+                <stop offset="0%" stop-color="#FBCFE8"/>
+                <stop offset="60%" stop-color="#F472B6"/>
+                <stop offset="100%" stop-color="#BE185D"/>
+              </radialGradient>
+            </defs>
+            <ellipse cx="60" cy="100" rx="22" ry="5" fill="#0F172A" opacity="0.1"/>
+            <!-- Upper wings -->
+            <path d="M56 54 C36 24 12 32 18 54 C22 66 42 66 56 60 Z" fill="url(#wingViolet)" stroke="#581C87" stroke-width="2.8" stroke-linejoin="round"/>
+            <path d="M64 54 C84 24 108 32 102 54 C98 66 78 66 64 60 Z" fill="url(#wingViolet)" stroke="#581C87" stroke-width="2.8" stroke-linejoin="round"/>
+            <!-- Lower wings -->
+            <path d="M56 62 C38 64 24 80 34 90 C44 96 54 80 57 66 Z" fill="url(#wingPink)" stroke="#831843" stroke-width="2.8" stroke-linejoin="round"/>
+            <path d="M64 62 C82 64 96 80 86 90 C76 96 66 80 63 66 Z" fill="url(#wingPink)" stroke="#831843" stroke-width="2.8" stroke-linejoin="round"/>
+            <!-- Wing spots & highlights -->
+            <circle cx="33" cy="47" r="6.5" fill="#FEF08A" stroke="#CA8A04" stroke-width="1.5"/>
+            <circle cx="87" cy="47" r="6.5" fill="#FEF08A" stroke="#CA8A04" stroke-width="1.5"/>
+            <circle cx="41" cy="79" r="4" fill="#FEF9C3"/>
+            <circle cx="79" cy="79" r="4" fill="#FEF9C3"/>
+            <!-- Body & antennae -->
+            <rect x="56.5" y="38" width="7" height="46" rx="3.5" fill="#1E293B"/>
+            <circle cx="60" cy="36" r="5" fill="#1E293B"/>
+            <path d="M58 32 C50 16 38 16 35 22" fill="none" stroke="#1E293B" stroke-width="2.8" stroke-linecap="round"/>
+            <circle cx="35" cy="22" r="2.8" fill="#FACC15"/>
+            <path d="M62 32 C70 16 82 16 85 22" fill="none" stroke="#1E293B" stroke-width="2.8" stroke-linecap="round"/>
+            <circle cx="85" cy="22" r="2.8" fill="#FACC15"/>
+          </svg>`,
+
+          bicycle: `<svg viewBox="0 0 120 120" class="${sizeClass}" aria-hidden="true">
+            <defs>
+              <linearGradient id="bikeFrame" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#34D399"/>
+                <stop offset="100%" stop-color="#059669"/>
+              </linearGradient>
+            </defs>
+            <ellipse cx="60" cy="98" rx="42" ry="5" fill="#0F172A" opacity="0.12"/>
+            <!-- Rear wheel -->
+            <circle cx="30" cy="77" r="18" fill="#F8FAFC" fill-opacity="0.35" stroke="#1E293B" stroke-width="4.5"/>
+            <circle cx="30" cy="77" r="13" fill="none" stroke="#94A3B8" stroke-width="1.5" stroke-dasharray="4 4"/>
+            <circle cx="30" cy="77" r="3.5" fill="#1E293B"/>
+            <!-- Front wheel -->
+            <circle cx="90" cy="77" r="18" fill="#F8FAFC" fill-opacity="0.35" stroke="#1E293B" stroke-width="4.5"/>
+            <circle cx="90" cy="77" r="13" fill="none" stroke="#94A3B8" stroke-width="1.5" stroke-dasharray="4 4"/>
+            <circle cx="90" cy="77" r="3.5" fill="#1E293B"/>
+            <!-- Frame -->
+            <path d="M30 77 L54 77 L73 51 L46 51 Z" fill="none" stroke="url(#bikeFrame)" stroke-width="5" stroke-linejoin="round"/>
+            <line x1="46" y1="51" x2="54" y2="77" stroke="url(#bikeFrame)" stroke-width="5" stroke-linecap="round"/>
+            <line x1="73" y1="51" x2="90" y2="77" stroke="url(#bikeFrame)" stroke-width="5" stroke-linecap="round"/>
+            <!-- Handlebar & seat -->
+            <path d="M73 51 L68 37 L79 35" fill="none" stroke="#1E293B" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M38 49 Q47 45 55 49 Q47 53 38 49 Z" fill="#F59E0B" stroke="#92400E" stroke-width="2.5"/>
+            <circle cx="54" cy="77" r="6" fill="#E2E8F0" stroke="#334155" stroke-width="2.5"/>
+          </svg>`,
+
+          banana: `<svg viewBox="0 0 120 120" class="${sizeClass}" aria-hidden="true">
+            <defs>
+              <linearGradient id="bananaGrad" x1="15%" y1="15%" x2="85%" y2="85%">
+                <stop offset="0%" stop-color="#FEF08A"/>
+                <stop offset="45%" stop-color="#FACC15"/>
+                <stop offset="100%" stop-color="#CA8A04"/>
+              </linearGradient>
+            </defs>
+            <ellipse cx="60" cy="98" rx="34" ry="5" fill="#0F172A" opacity="0.12"/>
+            <path d="M27 26 C31 74 74 95 98 84 C101 82 100 77 96 77 C75 78 44 62 36 25 C35 20 27 21 27 26 Z" fill="url(#bananaGrad)" stroke="#854D0E" stroke-width="3" stroke-linejoin="round"/>
+            <path d="M33 34 C41 62 66 76 89 79" fill="none" stroke="#FEF9C3" stroke-width="3.5" stroke-linecap="round" opacity="0.75"/>
+            <path d="M26 25 L32 18" stroke="#78350F" stroke-width="5" stroke-linecap="round"/>
+            <circle cx="98" cy="80" r="2.5" fill="#78350F"/>
+          </svg>`,
+
+          apple: `<svg viewBox="0 0 120 120" class="${sizeClass}" aria-hidden="true">
+            <defs>
+              <radialGradient id="appleRedGrad" cx="35%" cy="30%" r="70%">
+                <stop offset="0%" stop-color="#FCA5A5"/>
+                <stop offset="35%" stop-color="#EF4444"/>
+                <stop offset="100%" stop-color="#991B1B"/>
+              </radialGradient>
+              <linearGradient id="appleLeafGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#4ADE80"/>
+                <stop offset="100%" stop-color="#15803D"/>
+              </linearGradient>
+            </defs>
+            <ellipse cx="60" cy="100" rx="26" ry="5" fill="#0F172A" opacity="0.12"/>
+            <path d="M60 40 C40 28 22 42 25 68 C29 89 47 97 60 91 C73 97 91 89 95 68 C98 42 80 28 60 40 Z" fill="url(#appleRedGrad)" stroke="#7F1D1D" stroke-width="3"/>
+            <path d="M60 40 Q62 23 69 18" fill="none" stroke="#78350F" stroke-width="4.5" stroke-linecap="round"/>
+            <path d="M62 30 C78 18 88 28 80 39 C72 42 64 36 62 30 Z" fill="url(#appleLeafGrad)" stroke="#14532D" stroke-width="2.5"/>
+            <ellipse cx="41" cy="56" rx="5.5" ry="11" transform="rotate(-18 41 56)" fill="#FFFFFF" opacity="0.38"/>
+          </svg>`,
+
+          watermelon: `<svg viewBox="0 0 120 120" class="${sizeClass}" aria-hidden="true">
+            <defs>
+              <linearGradient id="melonRind" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stop-color="#4ADE80"/>
+                <stop offset="100%" stop-color="#15803D"/>
+              </linearGradient>
+              <radialGradient id="melonFlesh" cx="50%" cy="20%" r="80%">
+                <stop offset="0%" stop-color="#FDA4AF"/>
+                <stop offset="65%" stop-color="#F43F5E"/>
+                <stop offset="100%" stop-color="#BE123C"/>
+              </radialGradient>
+            </defs>
+            <ellipse cx="60" cy="86" rx="38" ry="5" fill="#0F172A" opacity="0.12"/>
+            <path d="M18 40 A42 42 0 0 0 102 40 Z" fill="url(#melonRind)" stroke="#14532D" stroke-width="3" stroke-linejoin="round"/>
+            <path d="M24 40 A36 36 0 0 0 96 40 Z" fill="#ECFCCB"/>
+            <path d="M28 40 A32 32 0 0 0 92 40 Z" fill="url(#melonFlesh)"/>
+            <ellipse cx="46" cy="51" rx="2.8" ry="4" transform="rotate(-15 46 51)" fill="#1E293B"/>
+            <ellipse cx="60" cy="55" rx="2.8" ry="4" fill="#1E293B"/>
+            <ellipse cx="74" cy="51" rx="2.8" ry="4" transform="rotate(15 74 51)" fill="#1E293B"/>
+            <ellipse cx="53" cy="65" rx="2.6" ry="3.6" fill="#1E293B"/>
+            <ellipse cx="67" cy="65" rx="2.6" ry="3.6" fill="#1E293B"/>
+          </svg>`,
+
+          redBall: `<svg viewBox="0 0 120 120" class="${sizeClass}" aria-hidden="true">
+            <defs>
+              <radialGradient id="redBallGrad" cx="32%" cy="28%" r="72%">
+                <stop offset="0%" stop-color="#FCA5A5"/>
+                <stop offset="40%" stop-color="#EF4444"/>
+                <stop offset="100%" stop-color="#991B1B"/>
+              </radialGradient>
+            </defs>
+            <ellipse cx="60" cy="99" rx="28" ry="5" fill="#0F172A" opacity="0.14"/>
+            <circle cx="60" cy="60" r="35" fill="url(#redBallGrad)" stroke="#7F1D1D" stroke-width="3.2"/>
+            <path d="M27 50 Q60 66 93 50" fill="none" stroke="#FACC15" stroke-width="5" stroke-linecap="round"/>
+            <path d="M29 66 Q60 80 91 66" fill="none" stroke="#FDE047" stroke-width="3" stroke-linecap="round" opacity="0.8"/>
+            <ellipse cx="45" cy="40" rx="8" ry="5" transform="rotate(-28 45 40)" fill="#FFFFFF" opacity="0.45"/>
+          </svg>`,
+
+          woollyHat: `<svg viewBox="0 0 120 120" class="${sizeClass}" aria-hidden="true">
+            <defs>
+              <linearGradient id="hatBlueGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#60A5FA"/>
+                <stop offset="100%" stop-color="#1D4ED8"/>
+              </linearGradient>
+              <radialGradient id="pomGrad" cx="35%" cy="30%" r="70%">
+                <stop offset="0%" stop-color="#FDBA74"/>
+                <stop offset="100%" stop-color="#EA580C"/>
+              </radialGradient>
+            </defs>
+            <ellipse cx="60" cy="98" rx="34" ry="5" fill="#0F172A" opacity="0.12"/>
+            <!-- Pom-pom -->
+            <circle cx="60" cy="21" r="10.5" fill="url(#pomGrad)" stroke="#9A3412" stroke-width="2.5"/>
+            <circle cx="51" cy="24" r="6" fill="#FB923C" stroke="#9A3412" stroke-width="2"/>
+            <circle cx="69" cy="24" r="6" fill="#FB923C" stroke="#9A3412" stroke-width="2"/>
+            <!-- Hat dome -->
+            <path d="M29 72 C29 39 43 29 60 29 C77 29 91 39 91 72 Z" fill="url(#hatBlueGrad)" stroke="#1E3A8A" stroke-width="3"/>
+            <path d="M44 33 C40 46 39 58 39 72" fill="none" stroke="#93C5FD" stroke-width="2.5" opacity="0.6"/>
+            <path d="M76 33 C80 46 81 58 81 72" fill="none" stroke="#93C5FD" stroke-width="2.5" opacity="0.6"/>
+            <!-- Ribbed cuff -->
+            <rect x="23" y="68" width="74" height="20" rx="10" fill="#93C5FD" stroke="#1E3A8A" stroke-width="3"/>
+            <line x1="40" y1="68" x2="40" y2="88" stroke="#1E40AF" stroke-width="2.5" stroke-linecap="round"/>
+            <line x1="60" y1="68" x2="60" y2="88" stroke="#1E40AF" stroke-width="2.5" stroke-linecap="round"/>
+            <line x1="80" y1="68" x2="80" y2="88" stroke="#1E40AF" stroke-width="2.5" stroke-linecap="round"/>
+          </svg>`,
+
+          mittens: `<svg viewBox="0 0 120 120" class="${sizeClass}" aria-hidden="true">
+            <defs>
+              <linearGradient id="mittenPink" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#F472B6"/>
+                <stop offset="100%" stop-color="#BE185D"/>
+              </linearGradient>
+            </defs>
+            <ellipse cx="56" cy="99" rx="28" ry="5" fill="#0F172A" opacity="0.12"/>
+            <path d="M33 54 C33 34 59 32 63 52 L63 85 L33 85 Z" fill="url(#mittenPink)" stroke="#831843" stroke-width="3" stroke-linejoin="round"/>
+            <path d="M63 63 L79 53 C85 50 90 57 84 64 L63 77 Z" fill="url(#mittenPink)" stroke="#831843" stroke-width="3" stroke-linejoin="round"/>
+            <rect x="30" y="82" width="36" height="13" rx="6" fill="#FBCFE8" stroke="#831843" stroke-width="2.6"/>
+            <line x1="40" y1="82" x2="40" y2="95" stroke="#BE185D" stroke-width="2"/>
+            <line x1="48" y1="82" x2="48" y2="95" stroke="#BE185D" stroke-width="2"/>
+            <line x1="56" y1="82" x2="56" y2="95" stroke="#BE185D" stroke-width="2"/>
+          </svg>`,
+
+          winterCoat: `<svg viewBox="0 0 120 120" class="${sizeClass}" aria-hidden="true">
+            <defs>
+              <linearGradient id="coatSkyGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#38BDF8"/>
+                <stop offset="100%" stop-color="#0284C7"/>
+              </linearGradient>
+            </defs>
+            <ellipse cx="60" cy="99" rx="28" ry="5" fill="#0F172A" opacity="0.12"/>
+            <path d="M42 28 L60 42 L78 28 L99 42 L90 64 L78 58 L78 91 L42 91 L42 58 L30 64 L21 42 Z" fill="url(#coatSkyGrad)" stroke="#0C4A6E" stroke-width="3" stroke-linejoin="round"/>
+            <path d="M42 56 L78 56 M42 73 L78 73" stroke="#0369A1" stroke-width="2.4" stroke-dasharray="5 4"/>
+            <line x1="60" y1="42" x2="60" y2="91" stroke="#0C4A6E" stroke-width="3"/>
+            <circle cx="60" cy="54" r="3" fill="#FFFFFF"/>
+            <circle cx="60" cy="68" r="3" fill="#FFFFFF"/>
+            <circle cx="60" cy="82" r="3" fill="#FFFFFF"/>
+          </svg>`,
+
+          flipFlops: `<svg viewBox="0 0 120 120" class="${sizeClass}" aria-hidden="true">
+            <defs>
+              <linearGradient id="soleGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stop-color="#FEF3C7"/>
+                <stop offset="100%" stop-color="#F59E0B"/>
+              </linearGradient>
+            </defs>
+            <ellipse cx="60" cy="99" rx="34" ry="5" fill="#0F172A" opacity="0.12"/>
+            <ellipse cx="44" cy="59" rx="15" ry="33" fill="url(#soleGrad)" stroke="#92400E" stroke-width="3"/>
+            <path d="M44 48 L33 68 M44 48 L55 68" stroke="#EA580C" stroke-width="4.5" stroke-linecap="round"/>
+            <circle cx="44" cy="48" r="3.5" fill="#FACC15" stroke="#92400E" stroke-width="1.5"/>
+            <ellipse cx="76" cy="59" rx="15" ry="33" fill="url(#soleGrad)" stroke="#92400E" stroke-width="3"/>
+            <path d="M76 48 L65 68 M76 48 L87 68" stroke="#EA580C" stroke-width="4.5" stroke-linecap="round"/>
+            <circle cx="76" cy="48" r="3.5" fill="#FACC15" stroke="#92400E" stroke-width="1.5"/>
+          </svg>`,
+
+          whale: `<svg viewBox="0 0 120 120" class="${sizeClass}" aria-hidden="true">
+            <defs>
+              <linearGradient id="whaleGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stop-color="#60A5FA"/>
+                <stop offset="65%" stop-color="#2563EB"/>
+                <stop offset="100%" stop-color="#1E3A8A"/>
+              </linearGradient>
+            </defs>
+            <ellipse cx="60" cy="98" rx="38" ry="5" fill="#0F172A" opacity="0.12"/>
+            <!-- Water spout -->
+            <path d="M39 38 C36 22 25 19 20 22 M39 38 C42 21 51 18 56 22" fill="none" stroke="#38BDF8" stroke-width="3.2" stroke-linecap="round"/>
+            <circle cx="20" cy="22" r="2.5" fill="#7DD3FC"/>
+            <circle cx="56" cy="22" r="2.5" fill="#7DD3FC"/>
+            <!-- Whale body -->
+            <path d="M20 65 C20 40 49 33 78 42 C95 48 102 60 100 72 C98 81 86 83 76 76 C59 83 27 81 20 65 Z" fill="url(#whaleGrad)" stroke="#1E3A8A" stroke-width="3"/>
+            <!-- Belly -->
+            <path d="M47 72 Q58 84 69 73" fill="#E0F2FE"/>
+            <!-- Smiling eye & cheek -->
+            <circle cx="84" cy="56" r="3.5" fill="#0F172A"/>
+            <circle cx="85.2" cy="54.8" r="1.3" fill="#FFFFFF"/>
+            <path d="M79 63 Q84 67 89 63" fill="none" stroke="#1E3A8A" stroke-width="2.2" stroke-linecap="round"/>
+          </svg>`,
+
+          octopus: `<svg viewBox="0 0 120 120" class="${sizeClass}" aria-hidden="true">
+            <defs>
+              <radialGradient id="octoGrad" cx="35%" cy="28%" r="72%">
+                <stop offset="0%" stop-color="#FDA4AF"/>
+                <stop offset="45%" stop-color="#F43F5E"/>
+                <stop offset="100%" stop-color="#9F1239"/>
+              </radialGradient>
+            </defs>
+            <ellipse cx="60" cy="99" rx="34" ry="5" fill="#0F172A" opacity="0.12"/>
+            <circle cx="60" cy="48" r="27" fill="url(#octoGrad)" stroke="#881337" stroke-width="3"/>
+            <!-- Tentacles -->
+            <path d="M36 68 C22 78 24 91 33 93" fill="none" stroke="url(#octoGrad)" stroke-width="7" stroke-linecap="round"/>
+            <path d="M47 73 C40 85 44 95 51 95" fill="none" stroke="url(#octoGrad)" stroke-width="7" stroke-linecap="round"/>
+            <path d="M60 74 C60 87 60 96 62 96" fill="none" stroke="url(#octoGrad)" stroke-width="7" stroke-linecap="round"/>
+            <path d="M73 73 C80 85 76 95 69 95" fill="none" stroke="url(#octoGrad)" stroke-width="7" stroke-linecap="round"/>
+            <path d="M84 68 C98 78 96 91 87 93" fill="none" stroke="url(#octoGrad)" stroke-width="7" stroke-linecap="round"/>
+            <!-- Eyes & friendly smile -->
+            <circle cx="50" cy="49" r="4.2" fill="#0F172A"/>
+            <circle cx="51.3" cy="47.6" r="1.5" fill="#FFFFFF"/>
+            <circle cx="70" cy="49" r="4.2" fill="#0F172A"/>
+            <circle cx="71.3" cy="47.6" r="1.5" fill="#FFFFFF"/>
+            <path d="M54 57 Q60 62 66 57" fill="none" stroke="#881337" stroke-width="2.5" stroke-linecap="round"/>
+          </svg>`,
+
+          clownfish: `<svg viewBox="0 0 120 120" class="${sizeClass}" aria-hidden="true">
+            <defs>
+              <radialGradient id="clownGrad" cx="35%" cy="30%" r="70%">
+                <stop offset="0%" stop-color="#FDBA74"/>
+                <stop offset="55%" stop-color="#F97316"/>
+                <stop offset="100%" stop-color="#C2410C"/>
+              </radialGradient>
+            </defs>
+            <ellipse cx="58" cy="98" rx="32" ry="5" fill="#0F172A" opacity="0.12"/>
+            <path d="M80 60 L103 43 L97 60 L103 77 Z" fill="url(#clownGrad)" stroke="#7C2D12" stroke-width="2.8" stroke-linejoin="round"/>
+            <ellipse cx="54" cy="60" rx="28" ry="20" fill="url(#clownGrad)" stroke="#7C2D12" stroke-width="3"/>
+            <!-- White stripes with dark edge -->
+            <path d="M44 41 C49 53 49 67 44 79" fill="none" stroke="#1E293B" stroke-width="8.5" stroke-linecap="round"/>
+            <path d="M44 41 C49 53 49 67 44 79" fill="none" stroke="#FFFFFF" stroke-width="5.5" stroke-linecap="round"/>
+            <path d="M61 42 C66 53 66 67 61 78" fill="none" stroke="#1E293B" stroke-width="8.5" stroke-linecap="round"/>
+            <path d="M61 42 C66 53 66 67 61 78" fill="none" stroke="#FFFFFF" stroke-width="5.5" stroke-linecap="round"/>
+            <circle cx="36" cy="56" r="3.8" fill="#0F172A"/>
+            <circle cx="37.2" cy="54.7" r="1.4" fill="#FFFFFF"/>
+          </svg>`,
+
+          elephant: `<svg viewBox="0 0 120 120" class="${sizeClass}" aria-hidden="true">
+            <defs>
+              <radialGradient id="eleGrad" cx="35%" cy="28%" r="72%">
+                <stop offset="0%" stop-color="#CBD5E1"/>
+                <stop offset="60%" stop-color="#94A3B8"/>
+                <stop offset="100%" stop-color="#475569"/>
+              </radialGradient>
+            </defs>
+            <ellipse cx="60" cy="99" rx="34" ry="5" fill="#0F172A" opacity="0.12"/>
+            <!-- Tail -->
+            <path d="M31 61 Q18 58 20 69" fill="none" stroke="#64748B" stroke-width="3.5" stroke-linecap="round"/>
+            <!-- Body & legs -->
+            <ellipse cx="55" cy="65" rx="28" ry="22" fill="url(#eleGrad)" stroke="#334155" stroke-width="3"/>
+            <rect x="36" y="79" width="10" height="15" rx="4" fill="url(#eleGrad)" stroke="#334155" stroke-width="2.8"/>
+            <rect x="64" y="79" width="10" height="15" rx="4" fill="url(#eleGrad)" stroke="#334155" stroke-width="2.8"/>
+            <!-- Head & trunk -->
+            <circle cx="77" cy="49" r="17" fill="url(#eleGrad)" stroke="#334155" stroke-width="3"/>
+            <path d="M90 52 C104 58 100 78 90 77 C85 77 85 71 90 71" fill="none" stroke="url(#eleGrad)" stroke-width="7.5" stroke-linecap="round"/>
+            <!-- Big friendly ear -->
+            <ellipse cx="65" cy="50" rx="11" ry="15" fill="#E2E8F0" stroke="#334155" stroke-width="2.8"/>
+            <circle cx="82" cy="45" r="3.4" fill="#0F172A"/>
+            <circle cx="83.2" cy="43.8" r="1.2" fill="#FFFFFF"/>
+          </svg>`,
+
+          sun: `<svg viewBox="0 0 120 120" class="${sizeClass}" aria-hidden="true">
+            <defs>
+              <radialGradient id="sunCoreGrad" cx="35%" cy="30%" r="70%">
+                <stop offset="0%" stop-color="#FEF08A"/>
+                <stop offset="55%" stop-color="#FACC15"/>
+                <stop offset="100%" stop-color="#EA580C"/>
+              </radialGradient>
+            </defs>
+            <g stroke="#F59E0B" stroke-width="5" stroke-linecap="round">
+              <line x1="60" y1="12" x2="60" y2="25"/><line x1="60" y1="95" x2="60" y2="108"/>
+              <line x1="12" y1="60" x2="25" y2="60"/><line x1="95" y1="60" x2="108" y2="60"/>
+              <line x1="26" y1="26" x2="35" y2="35"/><line x1="85" y1="85" x2="94" y2="94"/>
+              <line x1="94" y1="26" x2="85" y2="35"/><line x1="35" y1="85" x2="26" y2="94"/>
+            </g>
+            <circle cx="60" cy="60" r="25" fill="url(#sunCoreGrad)" stroke="#C2410C" stroke-width="3"/>
+            <circle cx="52" cy="57" r="3" fill="#7C2D12"/>
+            <circle cx="68" cy="57" r="3" fill="#7C2D12"/>
+            <path d="M54 66 Q60 72 66 66" fill="none" stroke="#7C2D12" stroke-width="2.6" stroke-linecap="round"/>
+          </svg>`,
+
+          fullMoon: `<svg viewBox="0 0 120 120" class="${sizeClass}" aria-hidden="true">
+            <defs>
+              <radialGradient id="moonGrad" cx="35%" cy="30%" r="72%">
+                <stop offset="0%" stop-color="#FEF9C3"/>
+                <stop offset="65%" stop-color="#FDE047"/>
+                <stop offset="100%" stop-color="#CA8A04"/>
+              </radialGradient>
+            </defs>
+            <ellipse cx="60" cy="100" rx="26" ry="5" fill="#0F172A" opacity="0.1"/>
+            <circle cx="60" cy="60" r="35" fill="url(#moonGrad)" stroke="#A16207" stroke-width="3"/>
+            <circle cx="45" cy="49" r="7" fill="#EAB308" opacity="0.55"/>
+            <circle cx="73" cy="69" r="9.5" fill="#EAB308" opacity="0.5"/>
+            <circle cx="71" cy="43" r="5" fill="#EAB308" opacity="0.5"/>
+            <circle cx="52" cy="58" r="2.8" fill="#713F12"/>
+            <circle cx="66" cy="58" r="2.8" fill="#713F12"/>
+            <path d="M55 66 Q59 70 63 66" fill="none" stroke="#713F12" stroke-width="2.4" stroke-linecap="round"/>
+          </svg>`,
+
+          basketball: `<svg viewBox="0 0 120 120" class="${sizeClass}" aria-hidden="true">
+            <defs>
+              <radialGradient id="bballGrad" cx="32%" cy="28%" r="72%">
+                <stop offset="0%" stop-color="#FDBA74"/>
+                <stop offset="50%" stop-color="#F97316"/>
+                <stop offset="100%" stop-color="#9A3412"/>
+              </radialGradient>
+            </defs>
+            <ellipse cx="60" cy="99" rx="28" ry="5" fill="#0F172A" opacity="0.14"/>
+            <circle cx="60" cy="60" r="35" fill="url(#bballGrad)" stroke="#7C2D12" stroke-width="3.2"/>
+            <line x1="25" y1="60" x2="95" y2="60" stroke="#7C2D12" stroke-width="2.8"/>
+            <line x1="60" y1="25" x2="60" y2="95" stroke="#7C2D12" stroke-width="2.8"/>
+            <path d="M35 33 C55 52 55 68 35 87" fill="none" stroke="#7C2D12" stroke-width="2.8"/>
+            <path d="M85 33 C65 52 65 68 85 87" fill="none" stroke="#7C2D12" stroke-width="2.8"/>
+            <ellipse cx="45" cy="40" rx="7" ry="4.5" transform="rotate(-25 45 40)" fill="#FFFFFF" opacity="0.32"/>
+          </svg>`,
+
+          pizzaSlice: `<svg viewBox="0 0 120 120" class="${sizeClass}" aria-hidden="true">
+            <defs>
+              <linearGradient id="cheeseGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stop-color="#FEF08A"/>
+                <stop offset="100%" stop-color="#F59E0B"/>
+              </linearGradient>
+              <linearGradient id="crustGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stop-color="#FBBF24"/>
+                <stop offset="100%" stop-color="#B45309"/>
+              </linearGradient>
+            </defs>
+            <ellipse cx="60" cy="99" rx="34" ry="5" fill="#0F172A" opacity="0.12"/>
+            <polygon points="60,21 24,89 96,89" fill="url(#cheeseGrad)" stroke="#92400E" stroke-width="3" stroke-linejoin="round"/>
+            <path d="M21 88 Q60 100 99 88" fill="none" stroke="url(#crustGrad)" stroke-width="10" stroke-linecap="round"/>
+            <circle cx="58" cy="54" r="6.5" fill="#EF4444" stroke="#991B1B" stroke-width="1.8"/>
+            <circle cx="46" cy="74" r="6.5" fill="#EF4444" stroke="#991B1B" stroke-width="1.8"/>
+            <circle cx="72" cy="73" r="6.5" fill="#EF4444" stroke="#991B1B" stroke-width="1.8"/>
+            <circle cx="55" cy="63" r="2.2" fill="#4ADE80"/>
+            <circle cx="66" cy="81" r="2.2" fill="#4ADE80"/>
+          </svg>`,
+
+          caterpillarLeaf: `<svg viewBox="0 0 150 110" class="${sizeClass}" aria-hidden="true">
+            <defs>
+              <linearGradient id="leafStoryGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#86EFAC"/>
+                <stop offset="60%" stop-color="#22C55E"/>
+                <stop offset="100%" stop-color="#15803D"/>
+              </linearGradient>
+            </defs>
+            <ellipse cx="75" cy="98" rx="46" ry="5" fill="#0F172A" opacity="0.12"/>
+            <!-- Leaf -->
+            <path d="M18 76 C44 34 102 26 132 48 C108 86 54 92 18 76 Z" fill="url(#leafStoryGrad)" stroke="#14532D" stroke-width="3" stroke-linejoin="round"/>
+            <path d="M24 74 Q76 54 125 49" fill="none" stroke="#DCFCE7" stroke-width="2.5" stroke-linecap="round" opacity="0.8"/>
+            <!-- Caterpillar segments -->
+            <circle cx="46" cy="65" r="11" fill="#A3E635" stroke="#3F6212" stroke-width="2.6"/>
+            <circle cx="63" cy="59" r="11.5" fill="#84CC16" stroke="#3F6212" stroke-width="2.6"/>
+            <circle cx="81" cy="55" r="12" fill="#65A30D" stroke="#365314" stroke-width="2.6"/>
+            <circle cx="99" cy="52" r="13.5" fill="#4D7C0F" stroke="#1A2E05" stroke-width="2.8"/>
+            <circle cx="103" cy="49" r="2.8" fill="#FFFFFF"/>
+            <circle cx="104" cy="49" r="1.5" fill="#0F172A"/>
+            <path d="M97 40 Q93 30 88 32 M103 39 Q104 28 109 30" fill="none" stroke="#365314" stroke-width="2.4" stroke-linecap="round"/>
+          </svg>`,
+
+          frog: `<svg viewBox="0 0 120 120" class="${sizeClass}" aria-hidden="true">
+            <defs>
+              <radialGradient id="frogGrad" cx="35%" cy="28%" r="72%">
+                <stop offset="0%" stop-color="#86EFAC"/>
+                <stop offset="55%" stop-color="#22C55E"/>
+                <stop offset="100%" stop-color="#15803D"/>
+              </radialGradient>
+            </defs>
+            <ellipse cx="60" cy="99" rx="34" ry="5" fill="#0F172A" opacity="0.12"/>
+            <ellipse cx="60" cy="74" rx="32" ry="20" fill="url(#frogGrad)" stroke="#14532D" stroke-width="3"/>
+            <ellipse cx="60" cy="79" rx="18" ry="11" fill="#BBF7D0" opacity="0.65"/>
+            <circle cx="44" cy="48" r="11" fill="url(#frogGrad)" stroke="#14532D" stroke-width="3"/>
+            <circle cx="76" cy="48" r="11" fill="url(#frogGrad)" stroke="#14532D" stroke-width="3"/>
+            <circle cx="44" cy="48" r="5" fill="#FFFFFF"/>
+            <circle cx="45" cy="48" r="2.8" fill="#0F172A"/>
+            <circle cx="76" cy="48" r="5" fill="#FFFFFF"/>
+            <circle cx="77" cy="48" r="2.8" fill="#0F172A"/>
+            <circle cx="38" cy="68" r="4.5" fill="#FDA4AF" opacity="0.65"/>
+            <circle cx="82" cy="68" r="4.5" fill="#FDA4AF" opacity="0.65"/>
+            <path d="M46 75 Q60 85 74 75" fill="none" stroke="#14532D" stroke-width="2.8" stroke-linecap="round"/>
+          </svg>`,
+
+          ladybug: `<svg viewBox="0 0 120 120" class="${sizeClass}" aria-hidden="true">
+            <defs>
+              <radialGradient id="ladyGrad" cx="35%" cy="25%" r="72%">
+                <stop offset="0%" stop-color="#FCA5A5"/>
+                <stop offset="50%" stop-color="#EF4444"/>
+                <stop offset="100%" stop-color="#991B1B"/>
+              </radialGradient>
+            </defs>
+            <ellipse cx="60" cy="99" rx="30" ry="5" fill="#0F172A" opacity="0.12"/>
+            <circle cx="60" cy="65" r="29" fill="url(#ladyGrad)" stroke="#7F1D1D" stroke-width="3"/>
+            <path d="M39 40 C39 25 81 25 81 40 Z" fill="#1E293B"/>
+            <circle cx="51" cy="33" r="3" fill="#FFFFFF"/>
+            <circle cx="69" cy="33" r="3" fill="#FFFFFF"/>
+            <line x1="60" y1="38" x2="60" y2="94" stroke="#1E293B" stroke-width="3.2"/>
+            <circle cx="47" cy="56" r="4.5" fill="#1E293B"/>
+            <circle cx="73" cy="56" r="4.5" fill="#1E293B"/>
+            <circle cx="49" cy="76" r="4.5" fill="#1E293B"/>
+            <circle cx="71" cy="76" r="4.5" fill="#1E293B"/>
+          </svg>`,
+
+          rainSeedsScene: `<svg viewBox="0 0 150 110" class="${sizeClass}" aria-hidden="true">
+            <defs>
+              <linearGradient id="soilGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stop-color="#A16207"/>
+                <stop offset="100%" stop-color="#713F12"/>
+              </linearGradient>
+            </defs>
+            <!-- Soft cloud -->
+            <path d="M44 34 H106 A16 16 0 0 0 107 4 A21 21 0 0 0 67 2 A17 17 0 0 0 44 34 Z" fill="#FFFFFF" stroke="#94A3B8" stroke-width="2.5"/>
+            <!-- Soil bed -->
+            <rect x="14" y="76" width="122" height="24" rx="10" fill="url(#soilGrad)" stroke="#451A03" stroke-width="2.5"/>
+            <!-- Sprouts -->
+            <path d="M52 76 C52 58 44 50 36 52" fill="none" stroke="#16A34A" stroke-width="3.5" stroke-linecap="round"/>
+            <ellipse cx="36" cy="51" rx="7" ry="4.5" transform="rotate(-18 36 51)" fill="#4ADE80" stroke="#15803D" stroke-width="2"/>
+            <path d="M98 76 C98 58 106 50 114 52" fill="none" stroke="#16A34A" stroke-width="3.5" stroke-linecap="round"/>
+            <ellipse cx="114" cy="51" rx="7" ry="4.5" transform="rotate(18 114 51)" fill="#4ADE80" stroke="#15803D" stroke-width="2"/>
+            <!-- Raindrops -->
+            <path d="M58 42 Q54 50 58 53 Q62 50 58 42 Z" fill="#38BDF8"/>
+            <path d="M76 46 Q72 54 76 57 Q80 54 76 46 Z" fill="#38BDF8"/>
+            <path d="M94 42 Q90 50 94 53 Q98 50 94 42 Z" fill="#38BDF8"/>
+          </svg>`,
+
+          snowman: `<svg viewBox="0 0 120 120" class="${sizeClass}" aria-hidden="true">
+            <defs>
+              <radialGradient id="snowGrad" cx="35%" cy="30%" r="72%">
+                <stop offset="0%" stop-color="#FFFFFF"/>
+                <stop offset="75%" stop-color="#E2E8F0"/>
+                <stop offset="100%" stop-color="#CBD5E1"/>
+              </radialGradient>
+            </defs>
+            <ellipse cx="60" cy="100" rx="30" ry="5" fill="#0F172A" opacity="0.12"/>
+            <circle cx="60" cy="80" r="23" fill="url(#snowGrad)" stroke="#64748B" stroke-width="3"/>
+            <circle cx="60" cy="51" r="16" fill="url(#snowGrad)" stroke="#64748B" stroke-width="3"/>
+            <circle cx="54" cy="48" r="2.5" fill="#0F172A"/>
+            <circle cx="66" cy="48" r="2.5" fill="#0F172A"/>
+            <polygon points="60,51 74,55 60,59" fill="#F97316" stroke="#9A3412" stroke-width="1.8" stroke-linejoin="round"/>
+            <path d="M46 64 Q60 70 74 64" fill="none" stroke="#EF4444" stroke-width="5" stroke-linecap="round"/>
+            <rect x="44" y="25" width="32" height="12" rx="3" fill="#334155" stroke="#0F172A" stroke-width="2.5"/>
+            <rect x="39" y="34" width="42" height="5" rx="2.5" fill="#475569" stroke="#0F172A" stroke-width="2.2"/>
+          </svg>`,
+
+          crescentMoon: `<svg viewBox="0 0 120 120" class="${sizeClass}" aria-hidden="true">
+            <defs>
+              <radialGradient id="crescentGrad" cx="35%" cy="30%" r="72%">
+                <stop offset="0%" stop-color="#FEF9C3"/>
+                <stop offset="60%" stop-color="#FDE047"/>
+                <stop offset="100%" stop-color="#CA8A04"/>
+              </radialGradient>
+            </defs>
+            <path d="M76 24 A36 36 0 1 0 90 86 A29 29 0 1 1 76 24 Z" fill="url(#crescentGrad)" stroke="#A16207" stroke-width="3" stroke-linejoin="round"/>
+            <circle cx="52" cy="54" r="2.4" fill="#713F12"/>
+            <circle cx="63" cy="55" r="2.4" fill="#713F12"/>
+            <path d="M55 62 Q59 66 63 62" fill="none" stroke="#713F12" stroke-width="2.2" stroke-linecap="round"/>
+          </svg>`,
+
+          birdBranchScene: `<svg viewBox="0 0 150 110" class="${sizeClass}" aria-hidden="true">
+            <defs>
+              <linearGradient id="branchGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stop-color="#A16207"/>
+                <stop offset="100%" stop-color="#5C2D0C"/>
+              </linearGradient>
+            </defs>
+            <path d="M12 76 Q75 68 138 74" fill="none" stroke="url(#branchGrad)" stroke-width="11" stroke-linecap="round"/>
+            <path d="M36 73 L24 58 M108 72 L122 57" fill="none" stroke="url(#branchGrad)" stroke-width="6.5" stroke-linecap="round"/>
+            <ellipse cx="22" cy="56" rx="8" ry="5" transform="rotate(-25 22 56)" fill="#4ADE80" stroke="#15803D" stroke-width="2"/>
+            <ellipse cx="124" cy="55" rx="8" ry="5" transform="rotate(25 124 55)" fill="#4ADE80" stroke="#15803D" stroke-width="2"/>
+            <ellipse cx="76" cy="57" rx="18" ry="13" fill="#38BDF8" stroke="#0369A1" stroke-width="2.8"/>
+            <circle cx="90" cy="46" r="10.5" fill="#38BDF8" stroke="#0369A1" stroke-width="2.8"/>
+            <polygon points="100,45 112,48.5 100,52" fill="#F59E0B" stroke="#92400E" stroke-width="2" stroke-linejoin="round"/>
+            <circle cx="93" cy="44" r="2.4" fill="#0F172A"/>
+          </svg>`,
+
+          twigNest: `<svg viewBox="0 0 120 120" class="${sizeClass}" aria-hidden="true">
+            <defs>
+              <linearGradient id="nestGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stop-color="#CA8A04"/>
+                <stop offset="100%" stop-color="#713F12"/>
+              </linearGradient>
+            </defs>
+            <ellipse cx="60" cy="96" rx="34" ry="5" fill="#0F172A" opacity="0.12"/>
+            <!-- Cozy eggs -->
+            <ellipse cx="48" cy="54" rx="8.5" ry="11" fill="#FFFBEB" stroke="#94A3B8" stroke-width="2.5"/>
+            <ellipse cx="69" cy="54" rx="8.5" ry="11" fill="#FEF9C3" stroke="#94A3B8" stroke-width="2.5"/>
+            <!-- Woven nest -->
+            <path d="M20 58 C24 92 96 92 100 58 C82 70 38 70 20 58 Z" fill="url(#nestGrad)" stroke="#451A03" stroke-width="3" stroke-linejoin="round"/>
+            <path d="M26 67 Q60 82 94 67" fill="none" stroke="#FACC15" stroke-width="2.8" stroke-linecap="round"/>
+            <path d="M32 76 Q60 88 88 76" fill="none" stroke="#A16207" stroke-width="2.5" stroke-linecap="round"/>
+          </svg>`,
+
+          doghouse: `<svg viewBox="0 0 120 120" class="${sizeClass}" aria-hidden="true">
+            <defs>
+              <linearGradient id="roofRed" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#F87171"/>
+                <stop offset="100%" stop-color="#B91C1C"/>
+              </linearGradient>
+              <linearGradient id="houseWood" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stop-color="#FED7AA"/>
+                <stop offset="100%" stop-color="#EA580C"/>
+              </linearGradient>
+            </defs>
+            <ellipse cx="60" cy="99" rx="38" ry="5" fill="#0F172A" opacity="0.12"/>
+            <rect x="28" y="54" width="64" height="41" rx="4" fill="url(#houseWood)" stroke="#7C2D12" stroke-width="3"/>
+            <polygon points="60,20 18,55 102,55" fill="url(#roofRed)" stroke="#7F1D1D" stroke-width="3" stroke-linejoin="round"/>
+            <path d="M46 95 L46 73 A14 14 0 0 1 74 73 L74 95 Z" fill="#431407" stroke="#7C2D12" stroke-width="2.5"/>
+          </svg>`,
+
+          fishbowl: `<svg viewBox="0 0 120 120" class="${sizeClass}" aria-hidden="true">
+            <defs>
+              <radialGradient id="bowlGlass" cx="35%" cy="30%" r="72%">
+                <stop offset="0%" stop-color="#E0F2FE"/>
+                <stop offset="70%" stop-color="#BAE6FD"/>
+                <stop offset="100%" stop-color="#7DD3FC"/>
+              </radialGradient>
+            </defs>
+            <ellipse cx="60" cy="99" rx="32" ry="5" fill="#0F172A" opacity="0.12"/>
+            <circle cx="60" cy="64" r="32" fill="url(#bowlGlass)" fill-opacity="0.72" stroke="#0284C7" stroke-width="3"/>
+            <path d="M30 68 Q60 76 90 68 A30 30 0 0 1 30 68 Z" fill="#38BDF8" fill-opacity="0.45"/>
+            <rect x="42" y="26" width="36" height="9" rx="4" fill="#60A5FA" stroke="#1D4ED8" stroke-width="2.6"/>
+            <ellipse cx="56" cy="66" rx="10" ry="6.5" fill="#FB923C" stroke="#9A3412" stroke-width="2"/>
+            <polygon points="66,66 75,60 75,72" fill="#FB923C" stroke="#9A3412" stroke-width="2" stroke-linejoin="round"/>
+            <circle cx="51" cy="64" r="1.8" fill="#0F172A"/>
+            <path d="M40 46 Q36 56 40 66" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" opacity="0.7"/>
+          </svg>`,
+
+          beeFlowersScene: `<svg viewBox="0 0 150 110" class="${sizeClass}" aria-hidden="true">
+            <!-- Left flower -->
+            <line x1="36" y1="74" x2="36" y2="98" stroke="#16A34A" stroke-width="4" stroke-linecap="round"/>
+            <circle cx="36" cy="70" r="13" fill="#FACC15" stroke="#CA8A04" stroke-width="2.5"/>
+            <!-- Right flower -->
+            <line x1="114" y1="74" x2="114" y2="98" stroke="#16A34A" stroke-width="4" stroke-linecap="round"/>
+            <circle cx="114" cy="70" r="13" fill="#FACC15" stroke="#CA8A04" stroke-width="2.5"/>
+            <!-- Cute bee -->
+            <ellipse cx="75" cy="38" rx="18" ry="13" fill="#FACC15" stroke="#1E293B" stroke-width="2.8"/>
+            <path d="M69 26 L69 50 M77 26 L77 50" stroke="#1E293B" stroke-width="4"/>
+            <ellipse cx="69" cy="22" rx="6.5" ry="4" transform="rotate(-18 69 22)" fill="#FFFFFF" stroke="#64748B" stroke-width="1.6"/>
+            <ellipse cx="81" cy="22" rx="6.5" ry="4" transform="rotate(18 81 22)" fill="#FFFFFF" stroke="#64748B" stroke-width="1.6"/>
+            <circle cx="63" cy="36" r="2.2" fill="#0F172A"/>
+          </svg>`,
+
+          honeyJar: `<svg viewBox="0 0 120 120" class="${sizeClass}" aria-hidden="true">
+            <defs>
+              <linearGradient id="honeyGold" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stop-color="#FEF08A"/>
+                <stop offset="55%" stop-color="#FACC15"/>
+                <stop offset="100%" stop-color="#D97706"/>
+              </linearGradient>
+            </defs>
+            <ellipse cx="60" cy="99" rx="28" ry="5" fill="#0F172A" opacity="0.12"/>
+            <rect x="34" y="38" width="52" height="56" rx="15" fill="url(#honeyGold)" stroke="#92400E" stroke-width="3"/>
+            <path d="M34 50 Q46 62 56 50 Q66 64 76 50 Q82 58 86 50" fill="none" stroke="#B45309" stroke-width="4.5" stroke-linecap="round"/>
+            <rect x="40" y="24" width="40" height="13" rx="4" fill="#60A5FA" stroke="#1E3A8A" stroke-width="2.8"/>
+            <ellipse cx="44" cy="64" rx="4" ry="12" fill="#FFFFFF" opacity="0.38"/>
+          </svg>`,
+
+          cheese: `<svg viewBox="0 0 120 120" class="${sizeClass}" aria-hidden="true">
+            <defs>
+              <linearGradient id="cheeseGrad2" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#FEF08A"/>
+                <stop offset="65%" stop-color="#FACC15"/>
+                <stop offset="100%" stop-color="#CA8A04"/>
+              </linearGradient>
+            </defs>
+            <ellipse cx="60" cy="98" rx="36" ry="5" fill="#0F172A" opacity="0.12"/>
+            <polygon points="22,78 96,78 96,40 22,56" fill="url(#cheeseGrad2)" stroke="#92400E" stroke-width="3" stroke-linejoin="round"/>
+            <circle cx="43" cy="66" r="6" fill="#D97706" opacity="0.75"/>
+            <circle cx="72" cy="61" r="7.5" fill="#D97706" opacity="0.75"/>
+            <circle cx="84" cy="71" r="4.5" fill="#D97706" opacity="0.75"/>
+          </svg>`,
+
+          iceCream: `<svg viewBox="0 0 120 120" class="${sizeClass}" aria-hidden="true">
+            <defs>
+              <linearGradient id="coneGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#FCD34D"/>
+                <stop offset="100%" stop-color="#B45309"/>
+              </linearGradient>
+              <radialGradient id="scoopGrad" cx="35%" cy="30%" r="72%">
+                <stop offset="0%" stop-color="#FBCFE8"/>
+                <stop offset="60%" stop-color="#F472B6"/>
+                <stop offset="100%" stop-color="#BE185D"/>
+              </radialGradient>
+            </defs>
+            <ellipse cx="60" cy="100" rx="22" ry="5" fill="#0F172A" opacity="0.12"/>
+            <polygon points="39,55 81,55 60,96" fill="url(#coneGrad)" stroke="#78350F" stroke-width="3" stroke-linejoin="round"/>
+            <circle cx="60" cy="40" r="22" fill="url(#scoopGrad)" stroke="#831843" stroke-width="3"/>
+            <circle cx="51" cy="33" r="4" fill="#FFFFFF" opacity="0.45"/>
+          </svg>`,
+
+          webbedTracksScene: `<svg viewBox="0 0 150 110" class="${sizeClass}" aria-hidden="true">
+            <rect x="14" y="18" width="122" height="72" rx="18" fill="#FEF3C7" stroke="#D97706" stroke-width="2.5"/>
+            <ellipse cx="52" cy="64" rx="13" ry="9.5" fill="#B45309" opacity="0.55"/>
+            <circle cx="40" cy="53" r="4" fill="#B45309" opacity="0.55"/>
+            <circle cx="52" cy="49" r="4" fill="#B45309" opacity="0.55"/>
+            <circle cx="64" cy="53" r="4" fill="#B45309" opacity="0.55"/>
+            <ellipse cx="98" cy="44" rx="13" ry="9.5" fill="#B45309" opacity="0.55"/>
+            <circle cx="86" cy="33" r="4" fill="#B45309" opacity="0.55"/>
+            <circle cx="98" cy="29" r="4" fill="#B45309" opacity="0.55"/>
+            <circle cx="110" cy="33" r="4" fill="#B45309" opacity="0.55"/>
+          </svg>`,
+
+          duck: `<svg viewBox="0 0 120 120" class="${sizeClass}" aria-hidden="true">
+            <defs>
+              <radialGradient id="duckGrad" cx="35%" cy="28%" r="72%">
+                <stop offset="0%" stop-color="#FEF08A"/>
+                <stop offset="55%" stop-color="#FACC15"/>
+                <stop offset="100%" stop-color="#CA8A04"/>
+              </radialGradient>
+            </defs>
+            <ellipse cx="58" cy="99" rx="32" ry="5" fill="#0F172A" opacity="0.12"/>
+            <ellipse cx="55" cy="70" rx="29" ry="18" fill="url(#duckGrad)" stroke="#854D0E" stroke-width="3"/>
+            <path d="M42 66 Q54 58 64 68 Q54 76 42 66 Z" fill="#FDE047" stroke="#A16207" stroke-width="2"/>
+            <circle cx="76" cy="49" r="14" fill="url(#duckGrad)" stroke="#854D0E" stroke-width="3"/>
+            <polygon points="89,48 105,52.5 89,57" fill="#F97316" stroke="#9A3412" stroke-width="2.2" stroke-linejoin="round"/>
+            <circle cx="79" cy="46" r="3" fill="#0F172A"/>
+            <circle cx="80.2" cy="44.8" r="1.1" fill="#FFFFFF"/>
+            <path d="M48 88 L41 96 M62 88 L55 96" stroke="#EA580C" stroke-width="4.5" stroke-linecap="round"/>
+          </svg>`,
+
+          cat: `<svg viewBox="0 0 120 120" class="${sizeClass}" aria-hidden="true">
+            <defs>
+              <radialGradient id="catGrad" cx="35%" cy="28%" r="72%">
+                <stop offset="0%" stop-color="#FED7AA"/>
+                <stop offset="55%" stop-color="#FB923C"/>
+                <stop offset="100%" stop-color="#C2410C"/>
+              </radialGradient>
+            </defs>
+            <ellipse cx="60" cy="99" rx="30" ry="5" fill="#0F172A" opacity="0.12"/>
+            <polygon points="35,49 29,24 52,38" fill="url(#catGrad)" stroke="#7C2D12" stroke-width="3" stroke-linejoin="round"/>
+            <polygon points="85,49 91,24 68,38" fill="url(#catGrad)" stroke="#7C2D12" stroke-width="3" stroke-linejoin="round"/>
+            <circle cx="60" cy="64" r="27" fill="url(#catGrad)" stroke="#7C2D12" stroke-width="3"/>
+            <circle cx="49" cy="61" r="4.2" fill="#0F172A"/>
+            <circle cx="50.4" cy="59.6" r="1.5" fill="#FFFFFF"/>
+            <circle cx="71" cy="61" r="4.2" fill="#0F172A"/>
+            <circle cx="72.4" cy="59.6" r="1.5" fill="#FFFFFF"/>
+            <polygon points="60,67 55,72 65,72" fill="#F43F5E"/>
+            <path d="M53 76 Q60 82 67 76" fill="none" stroke="#7C2D12" stroke-width="2.5" stroke-linecap="round"/>
+          </svg>`,
+
+          rabbit: `<svg viewBox="0 0 120 120" class="${sizeClass}" aria-hidden="true">
+            <defs>
+              <radialGradient id="bunnyGrad" cx="35%" cy="28%" r="72%">
+                <stop offset="0%" stop-color="#FFFFFF"/>
+                <stop offset="75%" stop-color="#F1F5F9"/>
+                <stop offset="100%" stop-color="#CBD5E1"/>
+              </radialGradient>
+            </defs>
+            <ellipse cx="60" cy="99" rx="30" ry="5" fill="#0F172A" opacity="0.12"/>
+            <ellipse cx="47" cy="34" rx="7.5" ry="22" transform="rotate(-8 47 34)" fill="url(#bunnyGrad)" stroke="#64748B" stroke-width="3"/>
+            <ellipse cx="47" cy="35" rx="3.5" ry="14" transform="rotate(-8 47 35)" fill="#FBCFE8"/>
+            <ellipse cx="73" cy="34" rx="7.5" ry="22" transform="rotate(8 73 34)" fill="url(#bunnyGrad)" stroke="#64748B" stroke-width="3"/>
+            <ellipse cx="73" cy="35" rx="3.5" ry="14" transform="rotate(8 73 35)" fill="#FBCFE8"/>
+            <circle cx="60" cy="70" r="24" fill="url(#bunnyGrad)" stroke="#64748B" stroke-width="3"/>
+            <circle cx="50" cy="67" r="3.6" fill="#0F172A"/>
+            <circle cx="51.2" cy="65.8" r="1.3" fill="#FFFFFF"/>
+            <circle cx="70" cy="67" r="3.6" fill="#0F172A"/>
+            <circle cx="71.2" cy="65.8" r="1.3" fill="#FFFFFF"/>
+            <ellipse cx="60" cy="74" rx="4" ry="3" fill="#F472B6"/>
+          </svg>`,
+
+          redStar: `<svg viewBox="0 0 120 120" class="${sizeClass}" aria-hidden="true">
+            <defs>
+              <radialGradient id="starRedGrad" cx="35%" cy="28%" r="72%">
+                <stop offset="0%" stop-color="#FCA5A5"/>
+                <stop offset="50%" stop-color="#EF4444"/>
+                <stop offset="100%" stop-color="#991B1B"/>
+              </radialGradient>
+            </defs>
+            <polygon points="60,16 74,44 105,48 82,70 88,100 60,85 32,100 38,70 15,48 46,44" fill="url(#starRedGrad)" stroke="#7F1D1D" stroke-width="3" stroke-linejoin="round"/>
+          </svg>`,
+
+          blueStar: `<svg viewBox="0 0 120 120" class="${sizeClass}" aria-hidden="true">
+            <defs>
+              <radialGradient id="starBlueGrad" cx="35%" cy="28%" r="72%">
+                <stop offset="0%" stop-color="#93C5FD"/>
+                <stop offset="50%" stop-color="#3B82F6"/>
+                <stop offset="100%" stop-color="#1E3A8A"/>
+              </radialGradient>
+            </defs>
+            <polygon points="60,16 74,44 105,48 82,70 88,100 60,85 32,100 38,70 15,48 46,44" fill="url(#starBlueGrad)" stroke="#1E3A8A" stroke-width="3" stroke-linejoin="round"/>
+          </svg>`,
+
+          yellowStar: `<svg viewBox="0 0 120 120" class="${sizeClass}" aria-hidden="true">
+            <defs>
+              <radialGradient id="starYellowGrad" cx="35%" cy="28%" r="72%">
+                <stop offset="0%" stop-color="#FEF08A"/>
+                <stop offset="55%" stop-color="#FACC15"/>
+                <stop offset="100%" stop-color="#CA8A04"/>
+              </radialGradient>
+            </defs>
+            <polygon points="60,16 74,44 105,48 82,70 88,100 60,85 32,100 38,70 15,48 46,44" fill="url(#starYellowGrad)" stroke="#92400E" stroke-width="3" stroke-linejoin="round"/>
+          </svg>`,
+
+          greenStar: `<svg viewBox="0 0 120 120" class="${sizeClass}" aria-hidden="true">
+            <defs>
+              <radialGradient id="starGreenGrad" cx="35%" cy="28%" r="72%">
+                <stop offset="0%" stop-color="#86EFAC"/>
+                <stop offset="55%" stop-color="#22C55E"/>
+                <stop offset="100%" stop-color="#15803D"/>
+              </radialGradient>
+            </defs>
+            <polygon points="60,16 74,44 105,48 82,70 88,100 60,85 32,100 38,70 15,48 46,44" fill="url(#starGreenGrad)" stroke="#14532D" stroke-width="3" stroke-linejoin="round"/>
+          </svg>`,
+
+          bigElephant: `<svg viewBox="0 0 120 120" class="${sizeClass}" aria-hidden="true">
+            <ellipse cx="60" cy="99" rx="38" ry="5" fill="#0F172A" opacity="0.12"/>
+            <ellipse cx="52" cy="64" rx="33" ry="25" fill="#94A3B8" stroke="#334155" stroke-width="3"/>
+            <circle cx="80" cy="45" r="19" fill="#94A3B8" stroke="#334155" stroke-width="3"/>
+            <path d="M95 50 C109 58 104 82 93 80" fill="none" stroke="#94A3B8" stroke-width="8" stroke-linecap="round"/>
+            <ellipse cx="66" cy="46" rx="11" ry="15" fill="#CBD5E1" stroke="#334155" stroke-width="2.6"/>
+            <circle cx="85" cy="41" r="3.4" fill="#0F172A"/>
+            <rect x="30" y="82" width="11" height="15" rx="4" fill="#94A3B8" stroke="#334155" stroke-width="2.8"/>
+            <rect x="63" y="82" width="11" height="15" rx="4" fill="#94A3B8" stroke="#334155" stroke-width="2.8"/>
+          </svg>`,
+
+          littleMouse: `<svg viewBox="0 0 120 120" class="${sizeClass}" aria-hidden="true">
+            <ellipse cx="60" cy="94" rx="24" ry="4.5" fill="#0F172A" opacity="0.12"/>
+            <path d="M32 76 C16 74 14 56 26 52" fill="none" stroke="#94A3B8" stroke-width="3.2" stroke-linecap="round"/>
+            <ellipse cx="58" cy="70" rx="22" ry="14" fill="#E2E8F0" stroke="#475569" stroke-width="2.8"/>
+            <circle cx="50" cy="53" r="9" fill="#E2E8F0" stroke="#475569" stroke-width="2.6"/>
+            <circle cx="50" cy="53" r="4.5" fill="#FBCFE8"/>
+            <circle cx="67" cy="53" r="9" fill="#E2E8F0" stroke="#475569" stroke-width="2.6"/>
+            <circle cx="67" cy="53" r="4.5" fill="#FBCFE8"/>
+            <circle cx="75" cy="68" r="2.8" fill="#0F172A"/>
+            <circle cx="80" cy="70" r="2.2" fill="#F472B6"/>
+          </svg>`,
+
+          giraffe: `<svg viewBox="0 0 120 120" class="${sizeClass}" aria-hidden="true">
+            <defs>
+              <linearGradient id="giraffeGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#FEF08A"/>
+                <stop offset="65%" stop-color="#FBBF24"/>
+                <stop offset="100%" stop-color="#D97706"/>
+              </linearGradient>
+            </defs>
+            <ellipse cx="58" cy="99" rx="30" ry="5" fill="#0F172A" opacity="0.12"/>
+            <rect x="61" y="29" width="13" height="51" rx="6" fill="url(#giraffeGrad)" stroke="#92400E" stroke-width="2.8"/>
+            <ellipse cx="52" cy="78" rx="24" ry="14" fill="url(#giraffeGrad)" stroke="#92400E" stroke-width="2.8"/>
+            <rect x="35" y="88" width="6" height="10" rx="2" fill="#D97706" stroke="#92400E" stroke-width="2"/>
+            <rect x="64" y="88" width="6" height="10" rx="2" fill="#D97706" stroke="#92400E" stroke-width="2"/>
+            <circle cx="71" cy="27" r="12" fill="url(#giraffeGrad)" stroke="#92400E" stroke-width="2.8"/>
+            <line x1="66" y1="16" x2="64" y2="9" stroke="#92400E" stroke-width="3" stroke-linecap="round"/>
+            <line x1="76" y1="16" x2="78" y2="9" stroke="#92400E" stroke-width="3" stroke-linecap="round"/>
+            <circle cx="75" cy="25" r="2.5" fill="#0F172A"/>
+            <circle cx="46" cy="76" r="4" fill="#B45309"/>
+            <circle cx="58" cy="79" r="4" fill="#B45309"/>
+          </svg>`,
+
+          cloud: `<svg viewBox="0 0 120 120" class="${sizeClass}" aria-hidden="true">
+            <defs>
+              <linearGradient id="cloudGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stop-color="#FFFFFF"/>
+                <stop offset="100%" stop-color="#E0F2FE"/>
+              </linearGradient>
+            </defs>
+            <ellipse cx="60" cy="96" rx="36" ry="5" fill="#0F172A" opacity="0.1"/>
+            <path d="M31 80 H89 A18 18 0 0 0 90 44 A24 24 0 0 0 42 40 A19 19 0 0 0 31 80 Z" fill="url(#cloudGrad)" stroke="#64748B" stroke-width="3" stroke-linejoin="round"/>
+            <circle cx="53" cy="64" r="2.4" fill="#334155"/>
+            <circle cx="67" cy="64" r="2.4" fill="#334155"/>
+            <path d="M57 70 Q60 74 63 70" fill="none" stroke="#334155" stroke-width="2.2" stroke-linecap="round"/>
+          </svg>`,
+
+          rainbow: `<svg viewBox="0 0 120 120" class="${sizeClass}" aria-hidden="true">
+            <ellipse cx="60" cy="86" rx="40" ry="5" fill="#0F172A" opacity="0.1"/>
+            <path d="M20 82 A40 40 0 0 1 100 82" fill="none" stroke="#EF4444" stroke-width="7" stroke-linecap="round"/>
+            <path d="M27 82 A33 33 0 0 1 93 82" fill="none" stroke="#F97316" stroke-width="7" stroke-linecap="round"/>
+            <path d="M34 82 A26 26 0 0 1 86 82" fill="none" stroke="#FACC15" stroke-width="7" stroke-linecap="round"/>
+            <path d="M41 82 A19 19 0 0 1 79 82" fill="none" stroke="#22C55E" stroke-width="7" stroke-linecap="round"/>
+            <path d="M48 82 A12 12 0 0 1 72 82" fill="none" stroke="#3B82F6" stroke-width="7" stroke-linecap="round"/>
+          </svg>`,
+
+          orange: `<svg viewBox="0 0 120 120" class="${sizeClass}" aria-hidden="true">
+            <defs>
+              <radialGradient id="orangeGrad" cx="35%" cy="28%" r="72%">
+                <stop offset="0%" stop-color="#FED7AA"/>
+                <stop offset="50%" stop-color="#FB923C"/>
+                <stop offset="100%" stop-color="#C2410C"/>
+              </radialGradient>
+            </defs>
+            <ellipse cx="60" cy="99" rx="28" ry="5" fill="#0F172A" opacity="0.12"/>
+            <circle cx="60" cy="64" r="31" fill="url(#orangeGrad)" stroke="#9A3412" stroke-width="3"/>
+            <path d="M60 33 Q64 20 73 17" fill="none" stroke="#78350F" stroke-width="3.5" stroke-linecap="round"/>
+            <path d="M62 27 C76 17 85 26 78 35 C71 38 64 33 62 27 Z" fill="#4ADE80" stroke="#15803D" stroke-width="2.2"/>
+            <ellipse cx="46" cy="51" rx="5" ry="9" transform="rotate(-18 46 51)" fill="#FFFFFF" opacity="0.35"/>
+          </svg>`,
+
+          dots1: `<svg viewBox="0 0 120 120" class="${sizeClass}" aria-hidden="true">
+            <rect x="16" y="16" width="88" height="88" rx="22" fill="#EEF2FF" stroke="#6366F1" stroke-width="3"/>
+            <circle cx="60" cy="60" r="14" fill="#4F46E5"/>
+            <circle cx="55" cy="55" r="4" fill="#A5B4FC" opacity="0.8"/>
+          </svg>`,
+
+          dots2: `<svg viewBox="0 0 120 120" class="${sizeClass}" aria-hidden="true">
+            <rect x="16" y="16" width="88" height="88" rx="22" fill="#EEF2FF" stroke="#6366F1" stroke-width="3"/>
+            <circle cx="42" cy="60" r="12.5" fill="#4F46E5"/>
+            <circle cx="38" cy="56" r="3.5" fill="#A5B4FC" opacity="0.8"/>
+            <circle cx="78" cy="60" r="12.5" fill="#4F46E5"/>
+            <circle cx="74" cy="56" r="3.5" fill="#A5B4FC" opacity="0.8"/>
+          </svg>`,
+
+          dots3: `<svg viewBox="0 0 120 120" class="${sizeClass}" aria-hidden="true">
+            <rect x="16" y="16" width="88" height="88" rx="22" fill="#EEF2FF" stroke="#6366F1" stroke-width="3"/>
+            <circle cx="42" cy="43" r="11.5" fill="#4F46E5"/>
+            <circle cx="78" cy="43" r="11.5" fill="#4F46E5"/>
+            <circle cx="60" cy="78" r="11.5" fill="#4F46E5"/>
+          </svg>`,
+
+          dots4: `<svg viewBox="0 0 120 120" class="${sizeClass}" aria-hidden="true">
+            <rect x="16" y="16" width="88" height="88" rx="22" fill="#EEF2FF" stroke="#6366F1" stroke-width="3"/>
+            <circle cx="42" cy="42" r="11.5" fill="#4F46E5"/>
+            <circle cx="78" cy="42" r="11.5" fill="#4F46E5"/>
+            <circle cx="42" cy="78" r="11.5" fill="#4F46E5"/>
+            <circle cx="78" cy="78" r="11.5" fill="#4F46E5"/>
+          </svg>`
+        };
+
+        return svgs[key] || svgs.sun;
+      }
+
+      // Pip the Panda SVG (awake/animated, cheering, or sleepy in nightcap)
+      function renderPipMascot(mode = "awake", isSpeaking = false) {
+        const animClass = isSpeaking
+          ? "animate-pip-speaking"
+          : mode === "cheer"
+          ? "animate-pip-cheer"
+          : "animate-float-slow";
+
+        if (mode === "sleepy") {
+          return `<svg viewBox="0 0 150 150" class="w-36 h-36 sm:w-44 sm:h-44 ${animClass}" aria-hidden="true">
+            <defs>
+              <radialGradient id="pipSleepHead" cx="38%" cy="30%" r="72%">
+                <stop offset="0%" stop-color="#FFFFFF"/>
+                <stop offset="80%" stop-color="#E2E8F0"/>
+                <stop offset="100%" stop-color="#CBD5E1"/>
+              </radialGradient>
+              <linearGradient id="nightcapGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#818CF8"/>
+                <stop offset="100%" stop-color="#4338CA"/>
+              </linearGradient>
+            </defs>
+            <circle cx="38" cy="52" r="18" fill="#1E293B"/>
+            <circle cx="112" cy="52" r="18" fill="#1E293B"/>
+            <path d="M44 46 C50 14 94 12 116 36 L100 52 Z" fill="url(#nightcapGrad)" stroke="#C7D2FE" stroke-width="3" stroke-linejoin="round"/>
+            <circle cx="118" cy="36" r="8.5" fill="#FDE047"/>
+            <ellipse cx="75" cy="77" rx="43" ry="36" fill="url(#pipSleepHead)" stroke="#CBD5E1" stroke-width="3"/>
+            <ellipse cx="57" cy="73" rx="12" ry="9.5" transform="rotate(-12 57 73)" fill="#1E293B"/>
+            <ellipse cx="93" cy="73" rx="12" ry="9.5" transform="rotate(12 93 73)" fill="#1E293B"/>
+            <path d="M51 74 Q57 79 63 74" fill="none" stroke="#F8FAFC" stroke-width="2.6" stroke-linecap="round"/>
+            <path d="M87 74 Q93 79 99 74" fill="none" stroke="#F8FAFC" stroke-width="2.6" stroke-linecap="round"/>
+            <ellipse cx="75" cy="81" rx="6" ry="4" fill="#1E293B"/>
+            <path d="M69 87 Q75 92 81 87" fill="none" stroke="#1E293B" stroke-width="2.5" stroke-linecap="round"/>
+            <ellipse cx="75" cy="123" rx="30" ry="19" fill="url(#pipSleepHead)" stroke="#CBD5E1" stroke-width="2.5"/>
+            <ellipse cx="41" cy="115" rx="11" ry="6.5" transform="rotate(-25 41 115)" fill="#1E293B"/>
+            <ellipse cx="109" cy="115" rx="11" ry="6.5" transform="rotate(25 109 115)" fill="#1E293B"/>
+          </svg>`;
+        }
+
+        const raisedArms = mode === "cheer";
+
+        return `<svg viewBox="0 0 150 150" class="w-24 h-24 sm:w-28 sm:h-28 ${animClass}" aria-hidden="true">
+          <defs>
+            <radialGradient id="pipHeadGrad" cx="35%" cy="28%" r="72%">
+              <stop offset="0%" stop-color="#FFFFFF"/>
+              <stop offset="82%" stop-color="#F8FAFC"/>
+              <stop offset="100%" stop-color="#E2E8F0"/>
+            </radialGradient>
+          </defs>
+          <!-- Ears -->
+          <circle cx="37" cy="40" r="18" fill="#1E293B"/>
+          <circle cx="113" cy="40" r="18" fill="#1E293B"/>
+          <!-- Head -->
+          <ellipse cx="75" cy="70" rx="44" ry="37" fill="url(#pipHeadGrad)" stroke="#1E293B" stroke-width="3.5"/>
+          <!-- Eye patches -->
+          <ellipse cx="56" cy="66" rx="12.5" ry="10.5" transform="rotate(-12 56 66)" fill="#1E293B"/>
+          <ellipse cx="94" cy="66" rx="12.5" ry="10.5" transform="rotate(12 94 66)" fill="#1E293B"/>
+          <!-- Bright storybook eyes -->
+          <circle cx="58" cy="64" r="4.6" fill="#FFFFFF"/>
+          <circle cx="59.3" cy="62.8" r="1.6" fill="#1E293B"/>
+          <circle cx="92" cy="64" r="4.6" fill="#FFFFFF"/>
+          <circle cx="93.3" cy="62.8" r="1.6" fill="#1E293B"/>
+          <!-- Rosy cheeks -->
+          <circle cx="42" cy="79" r="6.5" fill="#FDA4AF" opacity="0.65"/>
+          <circle cx="108" cy="79" r="6.5" fill="#FDA4AF" opacity="0.65"/>
+          <!-- Nose & warm smile -->
+          <ellipse cx="75" cy="75" rx="6" ry="4.2" fill="#1E293B"/>
+          <circle cx="73.2" cy="73.8" r="1.4" fill="#FFFFFF" opacity="0.7"/>
+          <path d="M65 82 Q75 92 85 82" fill="none" stroke="#1E293B" stroke-width="3.2" stroke-linecap="round"/>
+          <!-- Body & arms -->
+          <ellipse cx="75" cy="122" rx="31" ry="20" fill="url(#pipHeadGrad)" stroke="#1E293B" stroke-width="3"/>
+          ${raisedArms ? `
+            <ellipse cx="37" cy="96" rx="11.5" ry="7" transform="rotate(-48 37 96)" fill="#1E293B"/>
+            <ellipse cx="113" cy="96" rx="11.5" ry="7" transform="rotate(48 113 96)" fill="#1E293B"/>
+          ` : `
+            <ellipse cx="39" cy="113" rx="11.5" ry="7" transform="rotate(-24 39 113)" fill="#1E293B"/>
+            <ellipse cx="111" cy="113" rx="11.5" ry="7" transform="rotate(24 111 113)" fill="#1E293B"/>
+          `}
+        </svg>`;
+      }
+
+      // -----------------------------
+      // 3. 15 VISUAL PUZZLES (3 MINI-GAMES x 5 PUZZLES EACH)
+      // -----------------------------
+      const GAMES = [
+        {
+          id: "odd-one-out",
+          title: "Odd One Out",
+          badgeBg: "bg-amber-100 border-amber-400 text-amber-950",
+          accentRing: "ring-amber-400",
+          puzzles: [
+            {
+              prompt: "One of these cannot fly in the sky! Tap what stays on the ground.",
+              choices: [
+                { id: "bird", icon: "bird", label: "Bird", correct: false },
+                { id: "airplane", icon: "airplane", label: "Airplane", correct: false },
+                { id: "butterfly", icon: "butterfly", label: "Butterfly", correct: false },
+                { id: "bicycle", icon: "bicycle", label: "Bicycle", correct: true }
+              ]
+            },
+            {
+              prompt: "Which one of these is NOT a yummy fruit to eat?",
+              choices: [
+                { id: "banana", icon: "banana", label: "Banana", correct: false },
+                { id: "apple", icon: "apple", label: "Apple", correct: false },
+                { id: "watermelon", icon: "watermelon", label: "Watermelon", correct: false },
+                { id: "redBall", icon: "redBall", label: "Red Ball", correct: true }
+              ]
+            },
+            {
+              prompt: "Brrr! Cold snow is falling! Tap what you would not wear in snow.",
+              choices: [
+                { id: "woollyHat", icon: "woollyHat", label: "Hat", correct: false },
+                { id: "mittens", icon: "mittens", label: "Mittens", correct: false },
+                { id: "winterCoat", icon: "winterCoat", label: "Coat", correct: false },
+                { id: "flipFlops", icon: "flipFlops", label: "Flip-Flops", correct: true }
+              ]
+            },
+            {
+              prompt: "Splash! Three of these live in the ocean. Who lives on land?",
+              choices: [
+                { id: "whale", icon: "whale", label: "Whale", correct: false },
+                { id: "octopus", icon: "octopus", label: "Octopus", correct: false },
+                { id: "clownfish", icon: "clownfish", label: "Fish", correct: false },
+                { id: "elephant", icon: "elephant", label: "Elephant", correct: true }
+              ]
+            },
+            {
+              prompt: "Look closely at the shapes! Which one has pointy corners?",
+              choices: [
+                { id: "sun", icon: "sun", label: "Sun", correct: false },
+                { id: "fullMoon", icon: "fullMoon", label: "Moon", correct: false },
+                { id: "basketball", icon: "basketball", label: "Ball", correct: false },
+                { id: "pizzaSlice", icon: "pizzaSlice", label: "Pizza Slice", correct: true }
+              ]
+            }
+          ]
+        },
+        {
+          id: "nature-detectives",
+          title: "Nature Detectives",
+          badgeBg: "bg-emerald-100 border-emerald-400 text-emerald-950",
+          accentRing: "ring-emerald-400",
+          puzzles: [
+            {
+              prompt: "Look at the little caterpillar! What will it turn into?",
+              sceneIcon: "caterpillarLeaf",
+              choices: [
+                { id: "butterfly", icon: "butterfly", label: "Butterfly", correct: true },
+                { id: "frog", icon: "frog", label: "Frog", correct: false },
+                { id: "ladybug", icon: "ladybug", label: "Ladybug", correct: false }
+              ]
+            },
+            {
+              prompt: "Raindrops water the seeds! What else helps plants grow tall?",
+              sceneIcon: "rainSeedsScene",
+              choices: [
+                { id: "sun", icon: "sun", label: "Bright Sun", correct: true },
+                { id: "snowman", icon: "snowman", label: "Snowman", correct: false },
+                { id: "crescentMoon", icon: "crescentMoon", label: "Night Moon", correct: false }
+              ]
+            },
+            {
+              prompt: "This little bird wants a cozy spot. Where does it belong?",
+              sceneIcon: "birdBranchScene",
+              choices: [
+                { id: "twigNest", icon: "twigNest", label: "Twig Nest", correct: true },
+                { id: "doghouse", icon: "doghouse", label: "Doghouse", correct: false },
+                { id: "fishbowl", icon: "fishbowl", label: "Fishbowl", correct: false }
+              ]
+            },
+            {
+              prompt: "Bees buzz around flowers all day! What sweet treat do bees make?",
+              sceneIcon: "beeFlowersScene",
+              choices: [
+                { id: "honeyJar", icon: "honeyJar", label: "Honey", correct: true },
+                { id: "cheese", icon: "cheese", label: "Cheese", correct: false },
+                { id: "iceCream", icon: "iceCream", label: "Ice Cream", correct: false }
+              ]
+            },
+            {
+              prompt: "Look at these webbed footprints! Who paddles with webbed feet?",
+              sceneIcon: "webbedTracksScene",
+              choices: [
+                { id: "duck", icon: "duck", label: "Duck", correct: true },
+                { id: "cat", icon: "cat", label: "Cat", correct: false },
+                { id: "rabbit", icon: "rabbit", label: "Rabbit", correct: false }
+              ]
+            }
+          ]
+        },
+        {
+          id: "what-comes-next",
+          title: "What Comes Next?",
+          badgeBg: "bg-sky-100 border-sky-400 text-sky-950",
+          accentRing: "ring-sky-400",
+          puzzles: [
+            {
+              prompt: "Red star, blue star, red star... which star comes next?",
+              sequence: ["redStar", "blueStar", "redStar"],
+              choices: [
+                { id: "blueStar", icon: "blueStar", label: "Blue Star", correct: true },
+                { id: "yellowStar", icon: "yellowStar", label: "Yellow Star", correct: false },
+                { id: "greenStar", icon: "greenStar", label: "Green Star", correct: false }
+              ]
+            },
+            {
+              prompt: "Big elephant, little mouse, big elephant... who comes next?",
+              sequence: ["bigElephant", "littleMouse", "bigElephant"],
+              choices: [
+                { id: "littleMouse", icon: "littleMouse", label: "Little Mouse", correct: true },
+                { id: "bigElephant", icon: "bigElephant", label: "Big Elephant", correct: false },
+                { id: "giraffe", icon: "giraffe", label: "Giraffe", correct: false }
+              ]
+            },
+            {
+              prompt: "Bright sun, night moon, bright sun... what comes next?",
+              sequence: ["sun", "crescentMoon", "sun"],
+              choices: [
+                { id: "crescentMoon", icon: "crescentMoon", label: "Moon", correct: true },
+                { id: "cloud", icon: "cloud", label: "Cloud", correct: false },
+                { id: "rainbow", icon: "rainbow", label: "Rainbow", correct: false }
+              ]
+            },
+            {
+              prompt: "Apple, apple, banana, apple, apple... what comes next?",
+              sequence: ["apple", "apple", "banana", "apple", "apple"],
+              choices: [
+                { id: "banana", icon: "banana", label: "Banana", correct: true },
+                { id: "apple", icon: "apple", label: "Apple", correct: false },
+                { id: "orange", icon: "orange", label: "Orange", correct: false }
+              ]
+            },
+            {
+              prompt: "One spot, two spots, three spots... how many spots next?",
+              sequence: ["dots1", "dots2", "dots3"],
+              choices: [
+                { id: "dots4", icon: "dots4", label: "4 Spots", correct: true },
+                { id: "dots1", icon: "dots1", label: "1 Spot", correct: false },
+                { id: "dots2", icon: "dots2", label: "2 Spots", correct: false }
+              ]
+            }
+          ]
+        }
+      ];
+
+      // -----------------------------
+      // 4. SPEECH SYNTHESIS & WEB AUDIO CHIMES
+      // -----------------------------
+      let audioCtx = null;
+      let warmBellEnabled = true;
+
+      function getAudioContext() {
+        try {
+          if (!audioCtx) {
+            const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+            if (AudioContextClass) {
+              audioCtx = new AudioContextClass();
+            }
+          }
+          if (audioCtx && audioCtx.state === "suspended") {
+            audioCtx.resume();
+          }
+          return audioCtx;
+        } catch (err) {
+          return null;
+        }
+      }
+
+      // Score and rank available voices so warm, natural voices come first
+      function selectNaturalVoice() {
+        try {
+          if (!("speechSynthesis" in window)) return null;
+          const voices = window.speechSynthesis.getVoices() || [];
+          if (!voices.length) return null;
+
+          const preferredNames = [
+            "Google US English",
+            "Google UK English Female",
+            "Samantha",
+            "Karen",
+            "Moira",
+            "Serena",
+            "Daniel",
+            "Ava",
+            "Nicky",
+            "Tessa"
+          ];
+
+          const scored = voices
+            .filter((v) => /^en/i.test(v.lang))
+            .map((v) => {
+              let score = 0;
+              const name = v.name || "";
+
+              preferredNames.forEach((p, idx) => {
+                if (name.toLowerCase().includes(p.toLowerCase())) {
+                  score += 120 - idx * 8;
+                }
+              });
+
+              if (/natural|neural|enhanced|premium|online/i.test(name)) {
+                score += 60;
+              }
+              if (/female|woman|girl/i.test(name)) {
+                score += 18;
+              }
+              if (v.localService) {
+                score += 8;
+              }
+              if (/compact|espeak|robot|zarvox|trinoid|whisper|bad news|bells/i.test(name)) {
+                score -= 90;
+              }
+
+              return { voice: v, score };
+            })
+            .sort((a, b) => b.score - a.score);
+
+          return scored.length > 0 ? scored[0].voice : voices[0];
+        } catch (err) {
+          return null;
+        }
+      }
+
+      // Warm marimba/bell cues via Web Audio API returning a Promise when finished
+      function playWarmCue(type) {
+        return new Promise((resolve) => {
+          if (!warmBellEnabled || !type) {
+            resolve();
+            return;
+          }
+
+          const ctx = getAudioContext();
+          if (!ctx) {
+            resolve();
+            return;
+          }
+
+          try {
+            const now = ctx.currentTime;
+
+            if (type === "success") {
+              // Warm ascending C5 -> E5 -> G5 marimba/bell notes
+              const notes = [
+                { freq: 523.25, start: 0, dur: 0.22 },
+                { freq: 659.25, start: 0.12, dur: 0.24 },
+                { freq: 783.99, start: 0.24, dur: 0.42 }
+              ];
+
+              notes.forEach(({ freq, start, dur }) => {
+                const osc = ctx.createOscillator();
+                const overtone = ctx.createOscillator();
+                const gain = ctx.createGain();
+                const overGain = ctx.createGain();
+
+                osc.type = "sine";
+                osc.frequency.setValueAtTime(freq, now + start);
+
+                overtone.type = "triangle";
+                overtone.frequency.setValueAtTime(freq * 2, now + start);
+
+                gain.gain.setValueAtTime(0.0001, now + start);
+                gain.gain.exponentialRampToValueAtTime(0.16, now + start + 0.025);
+                gain.gain.exponentialRampToValueAtTime(0.0001, now + start + dur);
+
+                overGain.gain.setValueAtTime(0.0001, now + start);
+                overGain.gain.exponentialRampToValueAtTime(0.04, now + start + 0.02);
+                overGain.gain.exponentialRampToValueAtTime(0.0001, now + start + dur * 0.7);
+
+                osc.connect(gain);
+                overtone.connect(overGain);
+                gain.connect(ctx.destination);
+                overGain.connect(ctx.destination);
+
+                osc.start(now + start);
+                overtone.start(now + start);
+                osc.stop(now + start + dur + 0.03);
+                overtone.stop(now + start + dur + 0.03);
+              });
+
+              setTimeout(resolve, 680);
+            } else if (type === "gentle") {
+              // Soft single warm bell note (G4 -> F#4)
+              const osc = ctx.createOscillator();
+              const gain = ctx.createGain();
+              osc.type = "sine";
+              osc.frequency.setValueAtTime(392.0, now);
+              osc.frequency.exponentialRampToValueAtTime(369.99, now + 0.24);
+
+              gain.gain.setValueAtTime(0.0001, now);
+              gain.gain.exponentialRampToValueAtTime(0.12, now + 0.025);
+              gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.28);
+
+              osc.connect(gain);
+              gain.connect(ctx.destination);
+              osc.start(now);
+              osc.stop(now + 0.3);
+
+              setTimeout(resolve, 320);
+            } else if (type === "complete") {
+              // Celebratory chord arpeggio C5 -> G5 -> C6
+              const notes = [
+                { freq: 523.25, start: 0, dur: 0.25 },
+                { freq: 783.99, start: 0.14, dur: 0.28 },
+                { freq: 1046.5, start: 0.28, dur: 0.5 }
+              ];
+              notes.forEach(({ freq, start, dur }) => {
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.type = "sine";
+                osc.frequency.setValueAtTime(freq, now + start);
+                gain.gain.setValueAtTime(0.0001, now + start);
+                gain.gain.exponentialRampToValueAtTime(0.15, now + start + 0.025);
+                gain.gain.exponentialRampToValueAtTime(0.0001, now + start + dur);
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                osc.start(now + start);
+                osc.stop(now + start + dur + 0.03);
+              });
+              setTimeout(resolve, 800);
+            } else {
+              resolve();
+            }
+          } catch (err) {
+            resolve();
+          }
+        });
+      }
+
+      let isPipSpeaking = false;
+      let audioSeqToken = 0;
+      let activeSpeechFallbackTimer = null;
+
+      function cancelCurrentSpeech() {
+        audioSeqToken += 1;
+        if (activeSpeechFallbackTimer) {
+          clearTimeout(activeSpeechFallbackTimer);
+          activeSpeechFallbackTimer = null;
+        }
+        try {
+          if ("speechSynthesis" in window) {
+            window.speechSynthesis.cancel();
+          }
+        } catch (err) {
+          // Ignore speech cancel error
+        }
+        isPipSpeaking = false;
+      }
+
+      function speakUtteranceOnly(text, token) {
+        return new Promise((resolve) => {
+          if (!text || token !== audioSeqToken) {
+            resolve();
+            return;
+          }
+
+          let settled = false;
+          const finish = () => {
+            if (settled) return;
+            settled = true;
+            if (activeSpeechFallbackTimer) {
+              clearTimeout(activeSpeechFallbackTimer);
+              activeSpeechFallbackTimer = null;
+            }
+            if (token === audioSeqToken) {
+              isPipSpeaking = false;
+              render();
+            }
+            resolve();
+          };
+
+          try {
+            if ("speechSynthesis" in window) {
+              window.speechSynthesis.cancel();
+              const utterance = new SpeechSynthesisUtterance(text);
+              utterance.rate = 0.96;
+              utterance.pitch = 1.04;
+              utterance.volume = 1.0;
+
+              const chosenVoice = selectNaturalVoice();
+              if (chosenVoice) {
+                utterance.voice = chosenVoice;
+                utterance.lang = chosenVoice.lang;
+              } else {
+                utterance.lang = "en-US";
+              }
+
+              isPipSpeaking = true;
+              render();
+
+              utterance.onend = finish;
+              utterance.onerror = finish;
+
+              window.speechSynthesis.speak(utterance);
+
+              // Fallback timer in case a browser drops utterance.onend
+              const estimatedMs = Math.max(2200, Math.min(9000, text.length * 82 + 900));
+              activeSpeechFallbackTimer = setTimeout(finish, estimatedMs);
+              return;
+            }
+          } catch (err) {
+            // Fall through to gentle bell/timer fallback
+          }
+
+          // Fallback when speechSynthesis is unavailable
+          isPipSpeaking = true;
+          render();
+          playWarmCue("gentle").then(finish);
+        });
+      }
+
+      // Strict audio-first sequencer: finishes cue + speech completely before resolving
+      async function speakAndWait(text, chimeType = null) {
+        cancelCurrentSpeech();
+        const myToken = audioSeqToken;
+
+        if (chimeType) {
+          await playWarmCue(chimeType);
+          if (myToken !== audioSeqToken) return;
+        }
+
+        await speakUtteranceOnly(text, myToken);
+      }
+
+      function pickRandom(arr) {
+        return arr[Math.floor(Math.random() * arr.length)];
+      }
+
+      // -----------------------------
+      // 5. APPLICATION STATE & TIMER
+      // -----------------------------
+      const state = {
+        view: "parent", // 'parent' | 'kid' | 'game-complete' | 'naptime'
+        timerMinutes: 15, // 10, 15, 20, or null (No Limit)
+        remainingSeconds: 15 * 60,
+        gateSequence: [],
+        gateError: false,
+        showNaptimeGateModal: false,
+        activeGameIndex: 0,
+        activePuzzleIndex: 0,
+        completedGameIds: [],
+        solvedChoiceId: null,
+        wiggleChoiceId: null,
+        showStarBurst: false,
+        starsEarned: 0,
+        roundLocked: false,
+        burstTimeout: null
+      };
+
+      const TARGET_GATE_CODE = [7, 2, 9];
+      let countdownInterval = null;
+
+      function startSessionTimer() {
+        stopSessionTimer();
+        if (state.timerMinutes === null || state.timerMinutes === undefined) {
+          state.remainingSeconds = null;
+          return;
+        }
+        if (typeof state.remainingSeconds !== "number" || state.remainingSeconds <= 0) {
+          state.remainingSeconds = state.timerMinutes * 60;
+        }
+        countdownInterval = setInterval(() => {
+          if ((state.view === "kid" || state.view === "game-complete") && typeof state.remainingSeconds === "number") {
+            state.remainingSeconds -= 1;
+            if (state.remainingSeconds <= 0) {
+              state.remainingSeconds = 0;
+              triggerNaptime();
+            } else {
+              renderTimerBadgeOnly();
+            }
+          }
+        }, 1000);
+      }
+
+      function stopSessionTimer() {
+        if (countdownInterval) {
+          clearInterval(countdownInterval);
+          countdownInterval = null;
+        }
+      }
+
+      function formatClock(totalSecs) {
+        if (typeof totalSecs !== "number") return "∞";
+        const mins = Math.floor(totalSecs / 60);
+        const secs = totalSecs % 60;
+        return `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
+      }
+
+      function triggerNaptime() {
+        stopSessionTimer();
+        if (state.burstTimeout) {
+          clearTimeout(state.burstTimeout);
+          state.burstTimeout = null;
+        }
+        state.view = "naptime";
+        state.showNaptimeGateModal = false;
+        state.gateSequence = [];
+        state.gateError = false;
+        state.roundLocked = true;
+        render();
+        speakAndWait(pickRandom(MASCOT_LINES.naptime));
+      }
+
+      function getCurrentGame() {
+        return GAMES[state.activeGameIndex] || GAMES[0];
+      }
+
+      function getCurrentPuzzle() {
+        const game = getCurrentGame();
+        return game.puzzles[state.activePuzzleIndex] || game.puzzles[0];
+      }
+
+      async function speakActivePuzzle() {
+        const puzzle = getCurrentPuzzle();
+        await speakAndWait(puzzle.prompt);
+      }
+
+      async function enterPlayground() {
+        getAudioContext();
+        state.view = "kid";
+        state.remainingSeconds = state.timerMinutes === null ? null : state.timerMinutes * 60;
+        state.gateSequence = [];
+        state.gateError = false;
+        state.showNaptimeGateModal = false;
+        state.solvedChoiceId = null;
+        state.wiggleChoiceId = null;
+        state.showStarBurst = false;
+        state.roundLocked = true;
+        startSessionTimer();
+        render();
+
+        const welcome = pickRandom(MASCOT_LINES.welcome);
+        const puzzle = getCurrentPuzzle();
+        await speakAndWait(`${welcome} ${puzzle.prompt}`);
+        if (state.view === "kid") {
+          state.roundLocked = false;
+          render();
+        }
+      }
+
+      function handleGateDigit(num, context = "welcome") {
+        getAudioContext();
+        state.gateError = false;
+        const nextSeq = [...state.gateSequence, num];
+        const idx = nextSeq.length - 1;
+
+        if (num !== TARGET_GATE_CODE[idx]) {
+          state.gateSequence = [];
+          state.gateError = true;
+          render();
+          return;
+        }
+
+        state.gateSequence = nextSeq;
+        if (nextSeq.length === TARGET_GATE_CODE.length) {
+          state.gateSequence = [];
+          state.gateError = false;
+          if (context === "naptime") {
+            cancelCurrentSpeech();
+            state.showNaptimeGateModal = false;
+            state.view = "parent";
+            render();
+          } else {
+            enterPlayground();
+          }
+        } else {
+          render();
+        }
+      }
+
+      async function selectGame(gameIdx) {
+        if (state.view !== "kid" && state.view !== "game-complete") return;
+        getAudioContext();
+        state.view = "kid";
+        state.activeGameIndex = gameIdx;
+        state.activePuzzleIndex = 0;
+        state.solvedChoiceId = null;
+        state.wiggleChoiceId = null;
+        state.showStarBurst = false;
+        state.roundLocked = true;
+        render();
+
+        await speakActivePuzzle();
+        if (state.view === "kid") {
+          state.roundLocked = false;
+          render();
+        }
+      }
+
+      async function handleChoiceTap(choice) {
+        if (state.view !== "kid" || state.roundLocked || isPipSpeaking) return;
+        getAudioContext();
+
+        if (choice.correct) {
+          state.roundLocked = true;
+          state.solvedChoiceId = choice.id;
+          state.wiggleChoiceId = null;
+          state.showStarBurst = true;
+          state.starsEarned += 1;
+          render();
+
+          state.burstTimeout = setTimeout(() => {
+            state.showStarBurst = false;
+            render();
+          }, 950);
+
+          await speakAndWait(pickRandom(MASCOT_LINES.celebrate), "success");
+          if (state.view !== "kid") return;
+
+          const game = getCurrentGame();
+          if (state.activePuzzleIndex + 1 < game.puzzles.length) {
+            state.activePuzzleIndex += 1;
+            state.solvedChoiceId = null;
+            render();
+
+            await speakActivePuzzle();
+            if (state.view === "kid") {
+              state.roundLocked = false;
+              render();
+            }
+          } else {
+            if (!state.completedGameIds.includes(game.id)) {
+              state.completedGameIds.push(game.id);
+            }
+            state.view = "game-complete";
+            state.solvedChoiceId = null;
+            render();
+
+            await speakAndWait(pickRandom(MASCOT_LINES.gameComplete), "complete");
+          }
+        } else {
+          state.roundLocked = true;
+          state.wiggleChoiceId = choice.id;
+          render();
+
+          await speakAndWait(pickRandom(MASCOT_LINES.redirect), "gentle");
+          state.wiggleChoiceId = null;
+          if (state.view === "kid") {
+            state.roundLocked = false;
+          }
+          render();
+        }
+      }
+
+      // -----------------------------
+      // 6. VIEW RENDERERS
+      // -----------------------------
+      function renderParentWelcome() {
+        const timerOptions = [
+          { label: "10 Mins", val: 10 },
+          { label: "15 Mins", val: 15 },
+          { label: "20 Mins", val: 20 },
+          { label: "No Limit", val: null }
+        ];
+
+        return `
+          <div class="flex-1 bg-[#FAF8F5] text-[#1E293B] px-4 py-6 sm:px-8 sm:py-10">
+            <div class="max-w-3xl mx-auto space-y-6">
+              <header class="bg-white border border-slate-200/90 rounded-3xl p-6 sm:p-8 shadow-sm">
+                <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+                  <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold tracking-wide uppercase bg-slate-100 text-slate-700">
+                    Grown-Ups First • Ages 4–6
+                  </span>
+                  <span class="text-xs font-medium text-emerald-700 bg-emerald-50 border border-emerald-200 px-3 py-1 rounded-full">
+                    Ad-Free &amp; Zero Data Collection
+                  </span>
+                </div>
+                <h1 class="font-playful text-2xl sm:text-4xl font-bold text-[#1E293B] tracking-tight">
+                  Curiosity Play with Pip the Panda
+                </h1>
+                <p class="mt-3 text-base sm:text-lg text-slate-600 leading-relaxed">
+                  Designed for pre-readers on phones and tablets. Every puzzle uses spoken audio prompts and large visual cards—no reading required for your child.
+                </p>
+
+                <div class="mt-6 grid grid-cols-1 sm:grid-cols-3 gap-3.5 text-sm">
+                  <div class="p-4 rounded-2xl bg-[#FAF8F5] border border-slate-200/80">
+                    <div class="font-semibold text-slate-900">Zero Personal Data</div>
+                    <p class="mt-1 text-slate-600 leading-snug">No accounts, names, emails, or voice recordings stored.</p>
+                  </div>
+                  <div class="p-4 rounded-2xl bg-[#FAF8F5] border border-slate-200/80">
+                    <div class="font-semibold text-slate-900">No Ads or Tracking</div>
+                    <p class="mt-1 text-slate-600 leading-snug">No ad networks, third-party trackers, or pop-ups.</p>
+                  </div>
+                  <div class="p-4 rounded-2xl bg-[#FAF8F5] border border-slate-200/80">
+                    <div class="font-semibold text-slate-900">Walled-Garden View</div>
+                    <p class="mt-1 text-slate-600 leading-snug">No external links or social buttons inside the child playground.</p>
+                  </div>
+                </div>
+              </header>
+
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <section class="bg-white border border-slate-200/90 rounded-3xl p-6 shadow-sm flex flex-col justify-between">
+                  <div>
+                    <h2 class="text-lg font-bold text-slate-900">1. Choose Session Length</h2>
+                    <p class="mt-1 text-sm text-slate-600">
+                      When time finishes, Pip yawns into a calm <strong>Mascot Naptime</strong> screen so handing back the device feels natural.
+                    </p>
+                    <div class="mt-5 grid grid-cols-2 gap-3">
+                      ${timerOptions.map((opt) => {
+                        const active = state.timerMinutes === opt.val;
+                        return `
+                          <button
+                            type="button"
+                            data-timer-option="${opt.val === null ? "null" : opt.val}"
+                            class="py-3.5 px-4 rounded-2xl border-2 font-semibold text-base transition cursor-pointer ${
+                              active
+                                ? "border-slate-900 bg-slate-900 text-white shadow-sm"
+                                : "border-slate-200 bg-[#FAF8F5] text-slate-800 hover:border-slate-300"
+                            }"
+                          >
+                            ${opt.label}
+                          </button>
+                        `;
+                      }).join("")}
+                    </div>
+
+                    <div class="mt-4 flex items-center justify-between bg-[#FAF8F5] border border-slate-200/80 rounded-2xl px-4 py-3">
+                      <span class="text-xs sm:text-sm font-medium text-slate-700">Warm chime sounds</span>
+                      <button
+                        type="button"
+                        id="toggle-chime-btn"
+                        class="px-3 py-1 rounded-xl text-xs font-semibold border cursor-pointer ${
+                          warmBellEnabled
+                            ? "bg-emerald-50 border-emerald-300 text-emerald-800"
+                            : "bg-slate-100 border-slate-300 text-slate-600"
+                        }"
+                      >
+                        ${warmBellEnabled ? "On" : "Off"}
+                      </button>
+                    </div>
+                  </div>
+                  <div class="mt-5 pt-4 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
+                    <span>3 mini-games • 5 rounds each</span>
+                    <button
+                      type="button"
+                      id="preview-naptime-btn"
+                      class="underline font-medium text-slate-700 hover:text-slate-950 cursor-pointer"
+                    >
+                      Preview Naptime Screen
+                    </button>
+                  </div>
+                </section>
+
+                <section class="bg-white border border-slate-200/90 rounded-3xl p-6 shadow-sm">
+                  <h2 class="text-lg font-bold text-slate-900">2. Parental Gate</h2>
+                  <p class="mt-1 text-sm text-slate-600">
+                    Tap the numbers in spoken order to unlock:
+                    <strong class="text-slate-900">Seven — Two — Nine</strong>
+                  </p>
+
+                  <div class="mt-4 flex items-center gap-2.5" aria-live="polite">
+                    ${[0, 1, 2].map((i) => {
+                      const filled = i < state.gateSequence.length;
+                      return `<span class="h-3.5 w-3.5 rounded-full transition-colors ${
+                        filled ? "bg-emerald-600" : state.gateError ? "bg-rose-400" : "bg-slate-200"
+                      }"></span>`;
+                    }).join("")}
+                    <span class="ml-2 text-xs font-medium ${state.gateError ? "text-rose-600" : "text-slate-500"}">
+                      ${state.gateError ? "Sequence reset — try Seven, Two, Nine" : `${state.gateSequence.length} of 3 tapped`}
+                    </span>
+                  </div>
+
+                  <div class="mt-4 grid grid-cols-3 gap-2.5 max-w-[260px]">
+                    ${[1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => `
+                      <button
+                        type="button"
+                        data-gate-digit="${n}"
+                        data-gate-context="welcome"
+                        class="h-14 rounded-2xl bg-[#FAF8F5] hover:bg-slate-100 active:scale-95 border border-slate-300 font-playful text-xl font-bold text-slate-800 transition cursor-pointer"
+                      >
+                        ${n}
+                      </button>
+                    `).join("")}
+                  </div>
+                </section>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      function renderGameCompleteScreen() {
+        const currentGame = getCurrentGame();
+        const otherGames = GAMES.map((g, idx) => ({ game: g, idx })).filter(
+          (item) => item.idx !== state.activeGameIndex
+        );
+
+        return `
+          <div class="flex-1 bg-gradient-to-b from-amber-100 via-emerald-50 to-sky-100 text-slate-900 px-4 py-6 sm:px-8 sm:py-8">
+            <div class="max-w-3xl mx-auto space-y-5">
+              <div class="flex flex-wrap items-center justify-between gap-2.5 bg-white/90 border-2 border-white rounded-3xl p-3 sm:px-5 shadow-sm">
+                <div class="flex items-center gap-2">
+                  <span class="px-3.5 py-1.5 rounded-2xl bg-emerald-100 border border-emerald-300 font-playful font-bold text-emerald-950 text-sm sm:text-base">
+                    ✓ ${currentGame.title} Finished!
+                  </span>
+                  <span class="px-3.5 py-1.5 rounded-2xl bg-amber-100 border border-amber-300 font-playful font-bold text-amber-950 text-sm sm:text-base">
+                    ⭐ ${state.starsEarned} Stars
+                  </span>
+                </div>
+                <div id="kid-timer-badge" class="px-3.5 py-1.5 rounded-2xl bg-slate-900 text-white font-playful font-semibold text-sm sm:text-base">
+                  ⏱ ${formatClock(state.remainingSeconds)}
+                </div>
+              </div>
+
+              <div class="bg-white/95 border-2 border-white rounded-3xl p-6 sm:p-8 shadow-md text-center space-y-5">
+                <div class="flex justify-center">
+                  <button
+                    type="button"
+                    id="complete-pip-btn"
+                    aria-label="Hear Pip cheer again"
+                    class="kid-touch-target rounded-3xl bg-amber-50 hover:bg-amber-100 border-2 border-amber-300 p-3 cursor-pointer"
+                  >
+                    ${renderPipMascot("cheer", isPipSpeaking)}
+                  </button>
+                </div>
+
+                <div>
+                  <h1 class="font-playful text-3xl sm:text-4xl font-bold text-slate-900">
+                    Adventure Complete!
+                  </h1>
+                  <p class="mt-2 font-playful text-lg sm:text-xl text-slate-700">
+                    You finished all ${currentGame.puzzles.length} rounds of ${currentGame.title}!
+                  </p>
+                  ${isPipSpeaking ? `
+                    <div class="mt-3 inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-indigo-50 border border-indigo-200 text-indigo-800 text-xs font-semibold">
+                      <span class="voice-wave-pill" aria-hidden="true">
+                        <span class="voice-wave-bar"></span>
+                        <span class="voice-wave-bar"></span>
+                        <span class="voice-wave-bar"></span>
+                      </span>
+                      <span>Pip is talking...</span>
+                    </div>
+                  ` : ""}
+                </div>
+
+                <div class="pt-2 flex flex-col sm:flex-row items-center justify-center gap-3.5">
+                  <button
+                    type="button"
+                    data-select-game="${state.activeGameIndex}"
+                    class="kid-touch-target w-full sm:w-auto px-6 py-4 rounded-2xl bg-emerald-500 hover:bg-emerald-600 active:scale-95 text-white font-playful text-lg font-bold shadow-sm transition cursor-pointer"
+                  >
+                    Play Again
+                  </button>
+
+                  ${otherGames.map((item) => {
+                    const done = state.completedGameIds.includes(item.game.id);
+                    return `
+                      <button
+                        type="button"
+                        data-select-game="${item.idx}"
+                        class="kid-touch-target w-full sm:w-auto px-6 py-4 rounded-2xl bg-sky-500 hover:bg-sky-600 active:scale-95 text-white font-playful text-lg font-bold shadow-sm transition cursor-pointer"
+                      >
+                        ${done ? "✓ " : ""}${item.game.title}
+                      </button>
+                    `;
+                  }).join("")}
+                </div>
+
+                <div class="pt-4 border-t border-slate-100 flex flex-wrap items-center justify-center gap-3">
+                  <button
+                    type="button"
+                    id="complete-naptime-btn"
+                    class="px-4 py-2.5 rounded-2xl bg-indigo-950 hover:bg-indigo-900 text-indigo-100 text-sm font-semibold transition cursor-pointer"
+                  >
+                    🌙 Mascot Naptime
+                  </button>
+                  <button
+                    type="button"
+                    id="complete-grownup-btn"
+                    class="px-4 py-2.5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-semibold border border-slate-200 transition cursor-pointer"
+                  >
+                    Grown-Up Gate
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      function renderKidPlayground() {
+        const game = getCurrentGame();
+        const puzzle = getCurrentPuzzle();
+        const controlsDisabled = state.roundLocked || isPipSpeaking;
+
+        return `
+          <div class="flex-1 bg-gradient-to-b from-sky-100 via-amber-50/70 to-emerald-100/70 text-slate-900 px-3 py-4 sm:px-6 sm:py-6 relative overflow-hidden">
+            ${state.showStarBurst ? `
+              <div class="pointer-events-none fixed inset-0 z-40 flex items-center justify-center">
+                <div class="relative w-64 h-64">
+                  <span class="star-burst-item absolute top-6 left-8 text-4xl">⭐</span>
+                  <span class="star-burst-item absolute top-2 right-10 text-5xl" style="animation-delay:0.08s">🌟</span>
+                  <span class="star-burst-item absolute bottom-10 left-12 text-4xl" style="animation-delay:0.14s">✨</span>
+                  <span class="star-burst-item absolute bottom-8 right-8 text-4xl" style="animation-delay:0.18s">⭐</span>
+                </div>
+              </div>
+            ` : ""}
+
+            <div class="max-w-4xl mx-auto space-y-4">
+              <div class="flex flex-wrap items-center justify-between gap-2.5 bg-white/90 backdrop-blur-sm border-2 border-white rounded-3xl p-2.5 sm:px-4 shadow-sm">
+                <div class="flex flex-wrap items-center gap-2">
+                  ${GAMES.map((g, idx) => {
+                    const isCurrent = idx === state.activeGameIndex;
+                    const isDone = state.completedGameIds.includes(g.id);
+                    return `
+                      <button
+                        type="button"
+                        data-select-game="${idx}"
+                        aria-label="${g.title}"
+                        class="kid-touch-target px-4 py-2 rounded-2xl border-2 font-playful font-bold text-sm sm:text-base flex items-center gap-1.5 transition cursor-pointer ${
+                          isCurrent
+                            ? `${g.badgeBg} scale-[1.02] shadow-sm`
+                            : "bg-slate-50 border-slate-200 text-slate-700 hover:bg-white"
+                        }"
+                      >
+                        ${isDone ? `<span class="text-emerald-700 font-bold">✓</span>` : ""}
+                        <span>${g.title}</span>
+                      </button>
+                    `;
+                  }).join("")}
+                </div>
+
+                <div class="flex items-center gap-2.5 ml-auto">
+                  <div class="px-3.5 py-2 rounded-2xl bg-amber-100 border-2 border-amber-300 font-playful font-bold text-amber-950 text-base flex items-center gap-1.5" aria-label="Stars earned">
+                    <span>⭐</span>
+                    <span>${state.starsEarned}</span>
+                  </div>
+                  <div id="kid-timer-badge" class="px-3.5 py-2 rounded-2xl bg-slate-900 text-white font-playful font-semibold text-sm sm:text-base">
+                    ⏱ ${formatClock(state.remainingSeconds)}
+                  </div>
+                </div>
+              </div>
+
+              <div class="bg-white/95 border-2 border-white rounded-3xl p-4 sm:p-5 shadow-md flex flex-col sm:flex-row items-center justify-between gap-4">
+                <div class="flex items-center gap-4">
+                  <button
+                    type="button"
+                    id="pip-repeat-btn"
+                    aria-label="Tap Pip to listen again"
+                    class="kid-touch-target relative rounded-3xl bg-amber-50 hover:bg-amber-100 active:scale-95 border-2 border-amber-300 p-2 flex items-center justify-center transition cursor-pointer shrink-0"
+                  >
+                    ${renderPipMascot("awake", isPipSpeaking)}
+                    <span class="absolute -bottom-2 -right-2 w-10 h-10 rounded-full bg-indigo-600 text-white border-2 border-white shadow flex items-center justify-center" aria-hidden="true">
+                      <svg viewBox="0 0 24 24" class="w-5 h-5 fill-none stroke-current" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M6 8.5a6.5 6.5 0 1 1 13 0c0 6-6 6-6 10a3.5 3.5 0 1 1-7 0"/>
+                        <path d="M15 8.5a2.5 2.5 0 0 0-5 0v1a2 2 0 1 1 0 4"/>
+                      </svg>
+                    </span>
+                  </button>
+
+                  <div>
+                    <div class="flex flex-wrap items-center gap-2">
+                      <span class="inline-block px-3 py-0.5 rounded-full text-xs font-bold uppercase tracking-wider bg-indigo-100 text-indigo-800">
+                        Round ${state.activePuzzleIndex + 1} of ${game.puzzles.length}
+                      </span>
+                      ${isPipSpeaking ? `
+                        <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-100 text-amber-900">
+                          <span class="voice-wave-pill" aria-hidden="true">
+                            <span class="voice-wave-bar"></span>
+                            <span class="voice-wave-bar"></span>
+                            <span class="voice-wave-bar"></span>
+                          </span>
+                          <span>Listening to Pip...</span>
+                        </span>
+                      ` : `
+                        <span class="text-xs font-semibold text-slate-500">Tap Pip's ear to hear again</span>
+                      `}
+                    </div>
+                    <p class="mt-1.5 font-playful text-xl sm:text-2xl font-semibold text-slate-900 leading-snug">
+                      ${puzzle.prompt}
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              <main class="bg-white/95 border-2 border-white rounded-3xl p-4 sm:p-6 shadow-md space-y-5">
+                ${puzzle.sceneIcon ? `
+                  <div class="flex justify-center">
+                    <div class="px-6 py-4 rounded-3xl bg-emerald-50 border-2 border-emerald-200 flex items-center justify-center">
+                      ${renderIllustration(puzzle.sceneIcon, "w-36 h-28 sm:w-44 sm:h-32")}
+                    </div>
+                  </div>
+                ` : ""}
+
+                ${puzzle.sequence ? `
+                  <div class="flex flex-wrap items-center justify-center gap-2.5 sm:gap-3 bg-sky-50 border-2 border-sky-200 rounded-3xl p-3.5 sm:p-4">
+                    ${puzzle.sequence.map((seqKey) => `
+                      <div class="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl bg-white border-2 border-sky-200 shadow-xs flex items-center justify-center">
+                        ${renderIllustration(seqKey, "w-16 h-16 sm:w-20 sm:h-20")}
+                      </div>
+                    `).join("")}
+                    <div class="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl border-3 border-dashed flex items-center justify-center font-playful text-3xl sm:text-4xl font-bold ${
+                      state.solvedChoiceId
+                        ? "bg-emerald-100 border-emerald-500 text-emerald-700"
+                        : "bg-amber-100 border-amber-400 text-amber-700"
+                    }">
+                      ${state.solvedChoiceId ? renderIllustration(puzzle.choices.find((c) => c.id === state.solvedChoiceId).icon, "w-16 h-16 sm:w-20 sm:h-20") : "?"}
+                    </div>
+                  </div>
+                ` : ""}
+
+                <div class="grid ${
+                  puzzle.choices.length === 4
+                    ? "grid-cols-2 sm:grid-cols-4"
+                    : "grid-cols-1 sm:grid-cols-3"
+                } gap-4 sm:gap-5">
+                  ${puzzle.choices.map((choice) => {
+                    const isSolved = state.solvedChoiceId === choice.id;
+                    const isWiggling = state.wiggleChoiceId === choice.id;
+
+                    return `
+                      <button
+                        type="button"
+                        data-choice-id="${choice.id}"
+                        ${controlsDisabled && !isSolved ? 'aria-disabled="true"' : ""}
+                        aria-label="${choice.label}"
+                        class="kid-touch-target w-full min-h-[132px] sm:min-h-[154px] rounded-3xl border-3 p-4 flex flex-col items-center justify-center gap-2 transition-all ${
+                          isSolved
+                            ? "bg-emerald-100 border-emerald-500 ring-4 ring-emerald-300 scale-[1.03] cursor-default"
+                            : isWiggling
+                            ? "bg-amber-50 border-amber-400 animate-soft-wiggle cursor-pointer"
+                            : controlsDisabled
+                            ? "bg-[#FAF8F5]/80 border-slate-200 opacity-75 cursor-wait"
+                            : "bg-[#FAF8F5] hover:bg-white border-slate-200 hover:border-indigo-400 active:scale-95 shadow-xs cursor-pointer"
+                        }"
+                      >
+                        ${renderIllustration(choice.icon, "w-24 h-24 sm:w-28 sm:h-28")}
+                        <span class="font-playful text-base sm:text-lg font-semibold text-slate-800">
+                          ${choice.label}
+                        </span>
+                      </button>
+                    `;
+                  }).join("")}
+                </div>
+              </main>
+            </div>
+          </div>
+        `;
+      }
+
+      function renderNaptimeScreen() {
+        const starPositions = [
+          { top: "10%", left: "12%", delay: "0s" },
+          { top: "16%", right: "18%", delay: "0.7s" },
+          { top: "32%", left: "26%", delay: "1.3s" },
+          { top: "28%", right: "32%", delay: "0.4s" },
+          { bottom: "22%", left: "15%", delay: "1.1s" },
+          { bottom: "18%", right: "14%", delay: "1.6s" }
+        ];
+
+        return `
+          <div class="flex-1 bg-[#1E2B4A] text-indigo-50 relative overflow-hidden flex flex-col items-center justify-center px-4 py-8">
+            ${starPositions.map((s) => `
+              <span
+                class="twinkle-star pointer-events-none absolute text-amber-200 text-xl sm:text-2xl"
+                style="top:${s.top || "auto"};bottom:${s.bottom || "auto"};left:${s.left || "auto"};right:${s.right || "auto"};animation-delay:${s.delay}"
+                aria-hidden="true"
+              >✦</span>
+            `).join("")}
+
+            <button
+              type="button"
+              id="naptime-grownup-btn"
+              class="fixed top-4 right-4 z-20 px-3.5 py-2 rounded-xl bg-slate-900/60 hover:bg-slate-900/85 border border-indigo-300/25 text-indigo-200/80 text-xs font-medium transition cursor-pointer"
+            >
+              Grown-Up Gate
+            </button>
+
+            <div class="max-w-md w-full bg-indigo-950/65 border border-indigo-300/20 rounded-3xl p-7 text-center shadow-xl flex flex-col items-center">
+              <button
+                type="button"
+                id="naptime-pip-btn"
+                aria-label="Sleepy Pip the Panda"
+                class="kid-touch-target rounded-3xl p-2 hover:bg-indigo-900/40 transition cursor-pointer"
+              >
+                ${renderPipMascot("sleepy", isPipSpeaking)}
+              </button>
+              <h1 class="mt-3 font-playful text-2xl sm:text-3xl font-bold text-white">
+                Mascot Naptime
+              </h1>
+              <p class="mt-2 text-sm sm:text-base text-indigo-200/90 leading-relaxed">
+                Pip is resting now. Hand the device back to your grown-up.
+              </p>
+              <div class="mt-5 inline-flex items-center gap-2 px-4 py-2 rounded-full bg-indigo-900/70 border border-indigo-400/25 text-xs font-medium text-indigo-200">
+                <span>⭐ Stars Collected: ${state.starsEarned}</span>
+              </div>
+            </div>
+
+            ${state.showNaptimeGateModal ? `
+              <div class="fixed inset-0 z-30 bg-slate-950/75 backdrop-blur-xs flex items-center justify-center p-4">
+                <div class="bg-[#FAF8F5] text-[#1E293B] rounded-3xl max-w-sm w-full p-6 shadow-2xl border border-slate-200">
+                  <div class="flex items-center justify-between">
+                    <h2 class="text-lg font-bold text-slate-900">Grown-Up Gate</h2>
+                    <button
+                      type="button"
+                      id="close-naptime-gate"
+                      class="px-2.5 py-1 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-200 cursor-pointer"
+                    >
+                      Close
+                    </button>
+                  </div>
+                  <p class="mt-1.5 text-sm text-slate-600">
+                    Tap in order: <strong class="text-slate-900">Seven — Two — Nine</strong> to return to Grown-Ups settings.
+                  </p>
+
+                  <div class="mt-3 flex items-center gap-2">
+                    ${[0, 1, 2].map((i) => `
+                      <span class="h-3 w-3 rounded-full ${
+                        i < state.gateSequence.length ? "bg-emerald-600" : state.gateError ? "bg-rose-400" : "bg-slate-200"
+                      }"></span>
+                    `).join("")}
+                    <span class="ml-1 text-xs ${state.gateError ? "text-rose-600 font-medium" : "text-slate-500"}">
+                      ${state.gateError ? "Try Seven, Two, Nine again" : `${state.gateSequence.length} / 3`}
+                    </span>
+                  </div>
+
+                  <div class="mt-4 grid grid-cols-3 gap-2">
+                    ${[1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => `
+                      <button
+                        type="button"
+                        data-gate-digit="${n}"
+                        data-gate-context="naptime"
+                        class="h-12 rounded-xl bg-white hover:bg-slate-100 active:scale-95 border border-slate-300 font-playful text-lg font-bold text-slate-800 cursor-pointer"
+                      >
+                        ${n}
+                      </button>
+                    `).join("")}
+                  </div>
+                </div>
+              </div>
+            ` : ""}
+          </div>
+        `;
+      }
+
+      function renderTimerBadgeOnly() {
+        const badge = document.getElementById("kid-timer-badge");
+        if (badge) {
+          badge.textContent = `⏱ ${formatClock(state.remainingSeconds)}`;
+        }
+      }
+
+      function render() {
+        const root = document.getElementById("app");
+        if (!root) return;
+
+        if (state.view === "parent") {
+          root.innerHTML = renderParentWelcome();
+        } else if (state.view === "kid") {
+          root.innerHTML = renderKidPlayground();
+        } else if (state.view === "game-complete") {
+          root.innerHTML = renderGameCompleteScreen();
+        } else {
+          root.innerHTML = renderNaptimeScreen();
+        }
+
+        bindEvents();
+      }
+
+      // -----------------------------
+      // 7. EVENT BINDINGS
+      // -----------------------------
+      function bindEvents() {
+        document.querySelectorAll("[data-timer-option]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const raw = btn.getAttribute("data-timer-option");
+            state.timerMinutes = raw === "null" ? null : Number(raw);
+            state.remainingSeconds = state.timerMinutes === null ? null : state.timerMinutes * 60;
+            render();
+          });
+        });
+
+        const toggleChimeBtn = document.getElementById("toggle-chime-btn");
+        if (toggleChimeBtn) {
+          toggleChimeBtn.addEventListener("click", () => {
+            warmBellEnabled = !warmBellEnabled;
+            if (warmBellEnabled) {
+              playWarmCue("gentle");
+            }
+            render();
+          });
+        }
+
+        const previewNapBtn = document.getElementById("preview-naptime-btn");
+        if (previewNapBtn) {
+          previewNapBtn.addEventListener("click", () => {
+            getAudioContext();
+            triggerNaptime();
+          });
+        }
+
+        document.querySelectorAll("[data-gate-digit]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const digit = Number(btn.getAttribute("data-gate-digit"));
+            const ctx = btn.getAttribute("data-gate-context") || "welcome";
+            handleGateDigit(digit, ctx);
+          });
+        });
+
+        document.querySelectorAll("[data-select-game]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const idx = Number(btn.getAttribute("data-select-game"));
+            selectGame(idx);
+          });
+        });
+
+        const pipRepeatBtn = document.getElementById("pip-repeat-btn");
+        if (pipRepeatBtn) {
+          pipRepeatBtn.addEventListener("click", async () => {
+            getAudioContext();
+            state.roundLocked = true;
+            render();
+            await speakActivePuzzle();
+            if (state.view === "kid") {
+              state.roundLocked = false;
+              render();
+            }
+          });
+        }
+
+        const completePipBtn = document.getElementById("complete-pip-btn");
+        if (completePipBtn) {
+          completePipBtn.addEventListener("click", () => {
+            getAudioContext();
+            speakAndWait(pickRandom(MASCOT_LINES.gameComplete), "complete");
+          });
+        }
+
+        const completeNapBtn = document.getElementById("complete-naptime-btn");
+        if (completeNapBtn) {
+          completeNapBtn.addEventListener("click", () => {
+            getAudioContext();
+            triggerNaptime();
+          });
+        }
+
+        const completeGrownupBtn = document.getElementById("complete-grownup-btn");
+        if (completeGrownupBtn) {
+          completeGrownupBtn.addEventListener("click", () => {
+            stopSessionTimer();
+            cancelCurrentSpeech();
+            state.view = "parent";
+            render();
+          });
+        }
+
+        document.querySelectorAll("[data-choice-id]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const id = btn.getAttribute("data-choice-id");
+            const puzzle = getCurrentPuzzle();
+            const choice = puzzle.choices.find((c) => c.id === id);
+            if (choice) {
+              handleChoiceTap(choice);
+            }
+          });
+        });
+
+        const napGateBtn = document.getElementById("naptime-grownup-btn");
+        if (napGateBtn) {
+          napGateBtn.addEventListener("click", () => {
+            state.showNaptimeGateModal = true;
+            state.gateSequence = [];
+            state.gateError = false;
+            render();
+          });
+        }
+
+        const closeNapGateBtn = document.getElementById("close-naptime-gate");
+        if (closeNapGateBtn) {
+          closeNapGateBtn.addEventListener("click", () => {
+            state.showNaptimeGateModal = false;
+            state.gateSequence = [];
+            state.gateError = false;
+            render();
+          });
+        }
+
+        const napPipBtn = document.getElementById("naptime-pip-btn");
+        if (napPipBtn) {
+          napPipBtn.addEventListener("click", () => {
+            getAudioContext();
+            speakAndWait(pickRandom(MASCOT_LINES.naptime));
+          });
+        }
+      }
+
+      window.addEventListener("DOMContentLoaded", () => {
+        if ("speechSynthesis" in window) {
+          window.speechSynthesis.getVoices();
+          window.speechSynthesis.onvoiceschanged = () => {
+            window.speechSynthesis.getVoices();
+          };
+        }
+        render();
+      });
+    })();
+  </script>
+</body>
+</html>
